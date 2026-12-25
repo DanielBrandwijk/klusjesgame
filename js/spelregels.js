@@ -2,9 +2,10 @@
 
 import { CATALOGUS3 } from './catalogus3.js';
 
-// Punten die nodig zijn voor keuze nummer nr: per 50 in hoofdstuk 1 (30 keuzes), daarna per 100. Staat ook in kg_kies.
-export const puntenVoor = (nr) => Math.min(nr, 30) * 50 + Math.max(0, nr - 30) * 100;
-export const keuzesBij = (punten) => (punten < 1500 ? Math.floor(punten / 50) : 30 + Math.floor((punten - 1500) / 100));
+// Punten die nodig zijn voor keuze nummer nr: per 50 in hoofdstuk 1 (30 keuzes), per 100 in hoofdstuk 2 (30 keuzes),
+// daarna 3 keuzes per level van 500 punten. Staat ook in kg_kies.
+export const puntenVoor = (nr) => (nr <= 30 ? nr * 50 : nr <= 60 ? 1500 + (nr - 30) * 100 : 4500 + Math.ceil(((nr - 60) * 500) / 3));
+export const keuzesBij = (punten) => (punten < 1500 ? Math.floor(punten / 50) : punten < 4500 ? 30 + Math.floor((punten - 1500) / 100) : 60 + Math.floor(((punten - 4500) * 3) / 500));
 
 // slot = er kan er één tegelijk aan; 'ding' staat er gewoon bij; 'training' werkt altijd.
 // vanaf = level, na = pas nadat dat andere ding gekozen is.
@@ -180,6 +181,14 @@ export function juryCijfers(punten) {
     const deel = punten.slice(Math.floor((j * n) / 3), Math.floor(((j + 1) * n) / 3));
     return Math.round(4 + (2 * deel.reduce((a, b) => a + b, 0)) / deel.length);
   });
+}
+// Eén losse sprong met twee of drie tikken, voor de turnwedstrijd met z'n tweeën.
+export const sprongCijfers = (punten) => juryCijfers(punten.length < 3 ? [punten[0], (punten[0] + punten.at(-1)) / 2, punten.at(-1)] : punten);
+// Strafschoppen met z'n tweeën: ieder 5 ballen, bij gelijk hoogstens 3 erbij. null = verder, 0 of 1 = wie er wint, 2 = gelijk.
+export function strafStand(a, b, n = 5, extra = 3) {
+  if (a.length !== b.length || a.length < n) return null;
+  const som = (l) => l.reduce((x, y) => x + y, 0), d = som(a) - som(b);
+  return d ? (d > 0 ? 0 : 1) : a.length >= n + extra ? 2 : null;
 }
 export const showMedaille = (gemiddeld) => (gemiddeld >= 9 ? 3 : gemiddeld >= 7.5 ? 2 : 1);
 

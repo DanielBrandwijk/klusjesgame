@@ -1,13 +1,13 @@
 // Draaien: node --test app/test/
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { start, levelVan, stand, takenVan, goedTeMaken, luisteren } from '../js/regels.js';
+import { start, levelVan, stand, takenVan, goedTeMaken, luisteren, rondjeVan, nogInTeVullen, opPauze, samenVan } from '../js/regels.js';
 
 const d = (datum, punten) => ({ datum, punten });
 
 test('levelgrenzen', () => {
   assert.deepEqual([1, 2, 5, 6, 7, 11, 12].map(start), [0, 100, 400, 500, 700, 1500, 1800]);
-  assert.equal(start(81), 22500);
+  assert.deepEqual([21, 22, 81].map(start), [4500, 5000, 34500]);
   assert.equal(levelVan(0), 1);
   assert.equal(levelVan(99), 1);
   assert.equal(levelVan(100), 2);
@@ -99,12 +99,47 @@ test('weekoverzicht en samen', async () => {
   assert.equal(w.punten, 15);
   assert.equal(w.lastig[0].mis, 2);
   const b = { mee: true, begonnen: '2027-01-08', taken, regels: [] }; // vrijdag begonnen: 3 dagen + 1 weektaak
-  assert.deepEqual(samenVan([a, b], ma), { aantal: 3, doel: 9 }); // 0,75 x (8 + 4)
-  assert.deepEqual(samenVan([a, { ...b, pauze: true }], ma), { aantal: 3, doel: 6 });
-  assert.equal(samenVan([a], ma), null);
+  assert.deepEqual(samenVan([a, b], ma, '2027-01-07'), { aantal: 3, doel: 9 }); // 0,75 x (8 + 4)
+  assert.equal(samenVan([a], ma, '2027-01-07'), null);
 });
 test('plaatjes bij de beginlijst', async () => {
   const { raad } = await import('../js/plaatjes.js');
   assert.deepEqual(['Tanden poetsen, ochtend', 'Schone kleren aan', 'Bed opmaken', 'Wc hygiëne', 'Kleren opruimen: vies in de wasmand, schoon in de kast', 'Tanden poetsen, avond', 'Kamer opruimen', 'Kleren opvouwen', 'Tafel dekken', 'Tafel afruimen', 'Iets geks'].map(raad),
     ['tandochtend', 'kleren', 'bed', 'wc', 'was', 'tandavond', 'kamer', 'vouwen', 'dekken', 'afruimen', 'ster']);
+});
+
+test('vast level dat overdag gehaald is, blijft ook na minpunten op dezelfde dag', () => {
+  const s = stand([{ datum: '2027-01-04', punten: 385 }, { datum: '2027-01-05', punten: 0, plus: 20, min: 20 }], '2027-01-05');
+  assert.deepEqual([s.score, s.level, s.vast, s.top], [400, 5, 5, 405]);
+  assert.deepEqual(s.gehaald, [{ level: 5, datum: '2027-01-05' }]);
+  // zonder vast level gaan de punten er gewoon af
+  assert.equal(stand([{ datum: '2027-01-04', punten: 10, plus: 30, min: 20 }], '2027-01-04').score, 10);
+  assert.deepEqual(stand([{ datum: '2027-01-04', punten: 1200 }], '2027-01-04').gehaald.map((x) => x.level), [5]);
+  assert.deepEqual(stand([{ datum: '2027-01-04', punten: 3100 }], '2027-01-04').gehaald.map((x) => x.level), [5, 10, 15]);
+});
+test('rondjes: ochtend vraagt alleen open ochtendtaken, avond de rest', () => {
+  const t = [taak('tand', 'dag', { ochtend: true }), taak('bed', 'dag', { ochtend: true, volgorde: 2 }), taak('wc', 'dag', { volgorde: 3 }), taak('b', 'bonus', { volgorde: 4 })], v = '2027-01-05';
+  const namen = (q) => [q.vragen.map((x) => x.id).join(), q.extra.map((x) => x.id).join()];
+  assert.deepEqual(namen(rondjeVan('ochtend', v, t, [rij('tand', v, v)])), ['bed', '']);
+  assert.deepEqual(namen(rondjeVan('avond', v, t, [rij('tand', v, v)])), ['bed,wc', 'b']);
+});
+test('gisteren invullen: niet na een pauze, en alleen als er nog iets openstaat', () => {
+  const t = [taak('a', 'dag'), taak('b', 'bonus')], g = '2027-01-05', k = { begonnen: '2027-01-01', klaar: new Set(), taken: t, regels: [], pauzes: [] };
+  assert.equal(nogInTeVullen(k, g), true);
+  assert.equal(nogInTeVullen({ ...k, pauzes: [{ van: '2027-01-03', tot: '2027-01-05' }] }, g), false);
+  assert.equal(nogInTeVullen({ ...k, pauzes: [{ van: '2027-01-03', tot: '2027-01-04' }] }, g), true);
+  assert.equal(nogInTeVullen({ ...k, regels: [rij('a', g, g)] }, g), false);
+  assert.equal(nogInTeVullen({ ...k, klaar: new Set([g]) }, g), false);
+  assert.equal(nogInTeVullen({ ...k, begonnen: '2027-01-06' }, g), false);
+  assert.deepEqual([opPauze({ pauzes: [{ van: g, tot: null }] }, '2027-02-01'), opPauze({ pauzes: [{ van: g, tot: null }] }, '2027-01-04')], [true, false]);
+});
+test('pauze verlaagt het weekdoel per dag, nooit in één klap', () => {
+  const taken = Array.from({ length: 6 }, (_, i) => taak('t' + i, 'dag')).concat(taak('w1', 'week'), taak('w2', 'week')), ma = '2027-01-04', don = '2027-01-07';
+  const vol = (id) => ({ mee: true, begonnen: '2026-12-01', taken, pauzes: [], regels: ['04', '05', '06'].flatMap((d) => taken.slice(0, 6).map((t) => rij(id + t.id, '2027-01-' + d, '2027-01-' + d))) });
+  const a = vol('a'), b = vol('b'), p = (van, tot = null) => ({ ...b, pauze: !tot, pauzes: [{ van, tot }] });
+  assert.deepEqual(samenVan([a, b], ma, don), { aantal: 36, doel: 66 });
+  assert.deepEqual(samenVan([a, p(don)], ma, don), { aantal: 36, doel: 62 }); // één dag eraf, klusjes blijven tellen
+  assert.deepEqual(samenVan([a, p(don)], ma, '2027-01-10'), { aantal: 36, doel: 48 });
+  assert.deepEqual(samenVan([a, p('2026-12-20')], ma, ma), { aantal: 36, doel: 33 }); // hele week weg
+  assert.deepEqual(samenVan([a, p('2026-12-20', '2027-01-06')], ma, don), { aantal: 36, doel: 53 });
 });

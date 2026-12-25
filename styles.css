@@ -165,3 +165,34 @@ dialog h2 { margin-top: 0; }
 .week .hersteld i { background: #ffc533; border: 0; }
 .week .buiten i { border-color: transparent; background: #f2eff4; }
 .week .alleen-voorlezen, .alleen-voorlezen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* uitleg en voorlezen */
+.ico { width: 26px; height: 26px; flex: none; }
+.metuitleg { display: flex; gap: 6px; align-items: stretch; }
+.metuitleg .taak { flex: 1; min-width: 0; gap: 8px; padding: 8px 10px; }
+.metuitleg .plaatje { width: 38px; height: 38px; }
+.uitlegknop { padding: 6px 9px; background: #fff; border-radius: 20px; }
+.metuitleg .uitlegknop { box-shadow: 0 3px 0 #34204a1f; }
+.vraag > .uitlegknop { width: auto; min-height: 48px; margin: 4px 0 6px; padding: 4px 20px; font-size: 18px; }
+.vraag > p { margin-bottom: 4px; }
+@media (max-height: 700px) { .samenbeeld canvas.pop { width: 112px; height: 150px; } .samenbeeld .plaatje { width: 104px; height: 104px; padding: 14px; } .vraag { padding: 12px 18px 16px; } .vraag > button, .vraag > .ja { min-height: 60px; } }
+.zomoet { text-align: center; }
+.zomoet .plaatje { width: 96px; height: 96px; padding: 12px; background: var(--tint); border-radius: 50%; }
+.zomoet h2 { margin: 6px 0 10px; }
+.zomoet ol { display: grid; gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; text-align: left; counter-reset: stap; }
+.zomoet li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; font-size: 19px; line-height: 1.25; background: var(--tint); border-radius: 18px; }
+.zomoet li::before { counter-increment: stap; content: counter(stap); display: grid; place-items: center; width: 34px; height: 34px; flex: none; font-weight: 800; background: #ffc533; border-radius: 50%; }
+.zomoet .twee > :only-child { grid-column: 1 / -1; }
+.veld textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 14px; font: inherit; font-weight: 500; color: inherit; background: #fff; border: 2px solid #a08fb1; border-radius: 16px; resize: vertical; }
+/* pincode */
+.pincode { text-align: center; }
+.pincode > button { width: 100%; margin-top: 10px; }
+.pincode .fout { min-height: 24px; }
+.stippen { display: flex; justify-content: center; gap: 16px; margin: 14px 0 6px; }
+.stippen i { width: 20px; height: 20px; border: 3px solid var(--ink); border-radius: 50%; }
+.stippen .vol { background: var(--ink); }
+.cijfers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 300px; margin: 6px auto 0; }
+.cijfers button { min-height: 58px; font-size: 25px; font-weight: 800; touch-action: manipulation; }
+.cijfers [data-cijfer="wis"] { font-size: 19px; }
+.vraag > .twee { width: min(100%, 420px); margin-top: 10px; }
+.vraag > .twee button { min-height: 60px; padding: 6px 10px; font-size: 20px; border-radius: 30px; }

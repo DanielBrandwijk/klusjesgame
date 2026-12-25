@@ -109,3 +109,35 @@ window.showtest = (nr, cijfer, eigen = []) => {
   return [[...log, document.getElementById('ut').textContent, document.getElementById('up').textContent].join(' | '), shots];
 };
 window.showblad = (l, laatste) => { let e = document.getElementById('shots'); if (e) e.remove(); e = document.createElement('div'); e.id = 'shots'; e.style.cssText = 'position:fixed;inset:0;z-index:99;background:#fff;display:flex;flex-wrap:wrap;align-content:flex-start;gap:3px'; document.body.append(e); return l.map((q) => { const [t, s] = showtest(...q); e.append(...(laatste ? s.slice(-1) : s)); return t; }); };
+// Eigen klok: tijd(ms) laat het spel zoveel tijd verder lopen, los van hoe snel het venster tekent.
+window.eigenKlok = () => {
+  let nu = performance.now(), rij = []; performance.now = () => nu; window.requestAnimationFrame = (g) => rij.push(g);
+  window.tijd = (ms) => { for (const eind = nu + ms; nu < eind;) { nu += 1000 / 60; const l = rij; rij = []; l.forEach((g) => g(nu)); } };
+};
+// Speelt 'Samen spelen' met echte tikken en veegbewegingen. Eerst eigenKlok() en een spel starten.
+// elk(naam) wordt op vaste momenten aangeroepen, bijvoorbeeld om een plaatje te maken.
+window.samenbot = (stappen = 99, elk = () => {}, richting = (i) => (i % 3 ? 1 : -1)) => {
+  const d = document.getElementById('doek'), g = (i) => document.getElementById(i), log = [];
+  const stuur = (soort, x, y) => d.dispatchEvent(new PointerEvent(soort, { clientX: x, clientY: y, pointerId: 1, isPrimary: true, bubbles: true, cancelable: true }));
+  for (let i = 0, schot = 0; i < stappen; i++) {
+    const b = [...document.querySelectorAll('#onder button')], klaar = b.find((x) => /klaar!|Verder/.test(x.textContent));
+    if (b.some((x) => x.textContent === 'Nog een keer')) { elk('einde'); break; }
+    if (klaar) { tijd(60); elk(klaar.textContent); klaar.click(); tijd(30); continue; }
+    if (g('tikknop')) {
+      const tik = () => g('tikknop') && g('tikknop').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })), naast = [0, 60, 150][i % 3] * (window.slordig || 1);
+      tijd(1050 + naast); tik(); let vorige = 'Spring!', lucht = 0;
+      for (let k = 0; k < 900 && g('tikknop'); k++) { tijd(17); lucht += 17; if (!g('tikknop')) break; const t = g('tikknop').textContent; if (t !== vorige) { if (vorige === 'Spring!') lucht = 0; if (t !== 'Hoera!') { const doel = t === 'Landen!' ? (vorige === 'Spring!' ? 2100 : 2000) : 625; tijd(Math.max(0, doel + naast - lucht)); lucht = Math.max(lucht, doel + naast); tik(); elk(t); } vorige = t; } }
+      tijd(1500); log.push(g('tip').textContent); elk('jury'); continue;
+    }
+    const s = innerHeight / 700, mx = innerWidth / 2, by = 572 * s, k = richting(schot++), x = mx + k * innerWidth * 0.3, y = 290 * s;
+    tijd(900); stuur('pointerdown', mx, by); for (const u of [0.3, 0.6, 1]) { tijd(25); stuur('pointermove', mx + (x - mx) * u, by + (y - by) * u); } stuur('pointerup', x, y);
+    tijd(750); elk('schot'); tijd(400); log.push(g('tip').textContent); elk('na'); tijd(1300);
+  }
+  return log;
+};
+// Verzamelt plaatjes van het doek op één blad: const b = fotoblad(4); samenbot(99, b); b.toon()
+window.fotoblad = (per = 4, w = innerWidth / 4) => {
+  const l = [], b = () => { const d = document.getElementById('doek'), k = document.createElement('canvas'); k.width = w; k.height = w * d.height / d.width; k.getContext('2d').drawImage(d, 0, 0, k.width, k.height); l.push(k); };
+  b.toon = (van = 0, tot = 99) => { let e = document.getElementById('shots'); if (e) e.remove(); e = document.createElement('div'); e.id = 'shots'; e.style.cssText = 'position:fixed;inset:0;z-index:99;background:#fff;display:flex;flex-wrap:wrap;align-content:flex-start'; e.append(...l.slice(van, tot)); document.body.append(e); return l.length; };
+  return b;
+};

@@ -1,8 +1,9 @@
 // Draaien: node --test test/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CATALOGUS, SLOTNAAM, puntenVoor, strafserie, tussenstand, opties, teKiezen, vlekken, opSlot, juryCijfers, showMedaille, wedstrijd } from '../js/spelregels.js';
+import { CATALOGUS, SLOTNAAM, puntenVoor, strafserie, tussenstand, opties, teKiezen, vlekken, opSlot, juryCijfers, showMedaille, wedstrijd, sprongCijfers, strafStand } from '../js/spelregels.js';
 import { stand } from '../js/regels.js';
+import { momenten, bekerTitel } from '../js/album.js';
 
 for (const w of ['paleis', 'voetbal']) {
   test(`${w}: 240 verschillende keuzes, altijd genoeg te kiezen op weg naar level 80`, () => {
@@ -76,4 +77,27 @@ test('kampioenschap: tussenstand', () => {
   assert.equal(plek([7.6, 7.6, 7.6, 7.6, 7.6, 7.6]), 3);
   assert.equal(plek([6, 6, 6, 6, 6, 6]), 4);
   assert.equal(tussenstand('Ik', [9]).length, 4);
+});
+test('samen strafschoppen: pas na vijf ballen elk een uitslag, bij gelijk hoogstens drie erbij', () => {
+  assert.equal(strafStand([1, 1, 1, 1], [0, 0, 0, 0]), null, 'iedereen mag altijd vijf keer schieten');
+  assert.equal(strafStand([1, 1, 1, 1, 1], [0, 0, 0, 0]), null, 'de ander is nog aan de beurt');
+  assert.equal(strafStand([1, 1, 1, 0, 0], [0, 1, 0, 0, 1]), 0);
+  assert.equal(strafStand([0, 1, 0, 0, 0], [0, 1, 0, 0, 1]), 1);
+  assert.equal(strafStand([1, 1, 0, 0, 0], [0, 1, 0, 0, 1]), null);
+  assert.equal(strafStand([1, 1, 0, 0, 0, 1], [0, 1, 0, 0, 1, 0]), 0);
+  assert.equal(strafStand([1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 1]), 2, 'na acht ballen is het gelijkspel');
+});
+test('turnwedstrijd: altijd drie cijfers van 6 tot en met 10, ook bij twee tikken', () => {
+  for (const l of [[1, 1], [3, 3], [1, 2], [1, 3, 1], [3, 3, 3]]) {
+    const c = sprongCijfers(l); assert.equal(c.length, 3, String(l)); assert.ok(c.every((x) => x >= 6 && x <= 10), l + ' geeft ' + c);
+  }
+  const som = (l) => sprongCijfers(l).reduce((a, b) => a + b, 0);
+  assert.ok(som([3, 3]) > som([2, 1]) && som([2, 1]) > som([1, 1]));
+});
+test('album: nieuwste eerst, en een beker staat er maar één keer in', () => {
+  const k = { begonnen: '2027-01-04', oefeningen: { show1: { gelukt: 3, best: 2, best_op: '2027-02-02T18:00:00Z' }, show2: { gelukt: 1, best: 1 } }, stand: { gehaald: [{ level: 5, datum: '2027-01-20' }] } };
+  const shows = [{ id: 'show1', naam: 'Eerste show' }, { id: 'show2', naam: 'Tweede show' }, { id: 'show3', naam: 'Derde show' }];
+  const l = momenten(k, ['2026-12-07', '2027-01-11'], shows, [{ id: 'f1', titel: bekerTitel('Eerste show', 2), gemaakt_op: '2027-02-02T18:00:00Z' }]);
+  assert.deepEqual(l.map((x) => x.soort), ['foto', 'level', 'feest', 'begin', 'beker'], 'de beker zonder datum staat achteraan');
+  assert.equal(l.find((x) => x.soort === 'feest').nr, 2, 'het feest van voor de start telt niet mee');
 });

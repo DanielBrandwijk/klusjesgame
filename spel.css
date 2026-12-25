@@ -87,3 +87,21 @@ h1{font-size:clamp(34px,8vw,50px);line-height:1.05;font-weight:800;margin:0 0 18
 #samen b{font-size:19px;font-weight:800}#samen span{display:block;font-weight:700}
 #sv{display:block;height:100%;min-width:14px;background:linear-gradient(#8fe0a0,#2fa85a);border-radius:7px}
 #feestknop{width:100%;margin-top:10px;padding:0 18px;border-radius:26px;background:var(--geel);box-shadow:0 4px 0 #c98a00;font-size:19px;font-weight:800}
+
+/* foto's en album */
+.rechts{display:flex;gap:8px}
+#boven #foto{display:grid;place-items:center;width:48px;padding:0}
+#flits{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flits.aan{animation:flits .45s ease-out}
+@keyframes flits{from{opacity:.9}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){#flits.aan{animation:none}}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.kiekje{display:flex;flex-direction:column;padding:8px 8px 10px;text-align:center;background:#fff;border:1px solid #34204a26;border-radius:10px;box-shadow:0 3px 8px #34204a33}
+.kiekje img,.kiekje canvas{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#f1e6f5;border-radius:4px}
+.kiekje b{margin-top:7px;font-size:16px;line-height:1.15;font-weight:700;overflow-wrap:break-word}
+.kiekje span{font-size:14px}
+.kiekje.groot{width:min(100%,calc((100dvh - 330px)*.8 + 16px));min-width:210px;margin:auto}
+.kiekje.groot b{font-size:21px}
+#vel>.weg{background:#fbdde6;color:#8f1746}
+.antwoorden b,.antwoorden span{display:block;font-size:20px;line-height:1.2}
+.antwoorden span{font-size:16px;font-weight:500}

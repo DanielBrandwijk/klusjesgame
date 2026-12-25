@@ -1,10 +1,10 @@
 // De spelregels: levels, vaste plekken en welke taken op een dag horen. Zonder scherm of internet, dus goed te testen.
 import { maandagVan, weekdag, plus } from './datum.js';
 
-// Punten die nodig zijn om aan een level te beginnen: level 1-5 kosten 100, 6-10 200, daarna 300.
+// Punten die nodig zijn om aan een level te beginnen: level 1-5 kosten 100, 6-10 200, 11-20 300, daarna 500.
 export function start(level) {
   const n = Math.max(1, level) - 1;
-  return Math.min(n, 5) * 100 + Math.max(0, Math.min(n, 10) - 5) * 200 + Math.max(0, n - 10) * 300;
+  return Math.min(n, 5) * 100 + Math.max(0, Math.min(n, 10) - 5) * 200 + Math.max(0, Math.min(n, 20) - 10) * 300 + Math.max(0, n - 20) * 500;
 }
 export function levelVan(punten) {
   let l = 1;
@@ -14,19 +14,22 @@ export function levelVan(punten) {
 
 // Speelt alle dagen op volgorde na.
 // - Een kind zakt per week hoogstens één level onder het level van maandag.
-// - Wie level 5, 10, 15 ... heeft gehaald, zakt daar niet meer onder.
+// - Wie level 5, 10, 15 ... heeft gehaald, zakt daar niet meer onder. Per dag tellen eerst de pluspunten:
+//   een vast level dat overdag gehaald is, blijft dus ook 's avonds staan.
 export function stand(dagen, vandaag) {
   let score = 0, top = 0, vast = 1, week = '', maandagLevel = 1;
+  const gehaald = []; // elk vast level met de dag erbij, voor het album
   for (const d of [...dagen].sort((a, b) => (a.datum < b.datum ? -1 : 1))) {
     if (maandagVan(d.datum) !== week) { week = maandagVan(d.datum); maandagLevel = levelVan(score); }
-    score = Math.max(start(maandagLevel - 1), start(vast), score + d.punten);
+    score += d.plus ?? Math.max(0, d.punten);
     top = Math.max(top, score);
-    vast = Math.max(vast, Math.floor(levelVan(score) / 5) * 5);
+    for (const l = levelVan(score); vast < Math.floor(l / 5) * 5;) { vast = vast < 5 ? 5 : vast + 5; gehaald.push({ level: vast, datum: d.datum }); }
+    score = Math.max(start(maandagLevel - 1), start(vast), score - (d.min ?? Math.max(0, -d.punten)));
   }
   if (maandagVan(vandaag) !== week) maandagLevel = levelVan(score);
   const level = levelVan(score);
   return {
-    score, top, level, vast,
+    score, top, level, vast, gehaald,
     in: score - start(level),
     nodig: start(level + 1) - start(level),
     bodem: Math.max(start(maandagLevel - 1), start(vast))
@@ -54,6 +57,18 @@ export function takenVan(datum, taken, regels) {
   return uit.sort((a, b) => a.taak.volgorde - b.taak.volgorde);
 }
 
+// Welke taken een rondje vraagt. Het ochtendrondje vraagt alleen de ochtendtaken die nog openstaan.
+export function rondjeVan(deel, datum, taken, regels) {
+  const open = takenVan(datum, taken, regels).filter((x) => x.status === 'open');
+  const t = (l) => l.map((x) => x.taak);
+  return deel === 'ochtend' ? { vragen: t(open.filter((x) => x.taak.ochtend)), extra: [] } : { vragen: t(open.filter((x) => x.moet)), extra: t(open.filter((x) => !x.moet)) };
+}
+
+// Stond een kind op deze dag op pauze? tot = de laatste dag, leeg = de pauze loopt nog.
+export const opPauze = (k, dag) => (k.pauzes || []).some((p) => dag >= p.van && (!p.tot || dag <= p.tot));
+// Is een voorbije dag nog in te vullen? Alleen als er nog een taak openstaat die moest.
+export const nogInTeVullen = (k, dag) => !k.pauze && dag >= k.begonnen && !k.klaar.has(dag) && !opPauze(k, dag) && rondjeVan('avond', dag, k.taken, k.regels).vragen.length > 0;
+
 // Wat nog goed te maken is: gemiste taken van gisteren, en niet luisteren van gisteren of vandaag.
 export function goedTeMaken(vandaag, gisteren, regels) {
   return regels.filter((r) => r.uitkomst === 'nee' && (r.datum === gisteren || (r.datum === vandaag && r.soort === 'niet')));
@@ -77,7 +92,7 @@ export function weekVan(k, maandag, vandaag) {
     const rijen = regels.filter((r) => r.taak_id === taak.id);
     return {
       taak,
-      dagen: dagen.map((d) => (rijen.find((r) => r.datum === d) || {}).uitkomst || (d < k.begonnen || d > vandaag ? 'buiten' : 'leeg')),
+      dagen: dagen.map((d) => (rijen.find((r) => r.datum === d) || {}).uitkomst || (d < k.begonnen || d > vandaag || opPauze(k, d) ? 'buiten' : 'leeg')),
       ja: rijen.filter((r) => r.uitkomst === 'ja').length,
       mis: rijen.filter((r) => r.uitkomst !== 'ja').length
     };
@@ -91,14 +106,16 @@ export function weekVan(k, maandag, vandaag) {
 }
 
 // Het gezamenlijke weekdoel: drie kwart van alle verwachte klusjes van de kinderen samen. Bonus telt extra mee.
-// Een kind op pauze telt niet mee, zodat het doel haalbaar blijft. null = er is geen doel.
-export function samenVan(kids, maandag) {
-  const zondag = plus(maandag, 6), mee = kids.filter((k) => k.mee && !k.pauze && k.begonnen <= zondag);
+// Pauzedagen tellen niet mee, zodat het doel haalbaar blijft. Begon de pauze deze week, dan gaat er elke dag één dag af:
+// zo haalt een pauze het doel nooit in één klap. null = er is geen doel.
+export function samenVan(kids, maandag, vandaag) {
+  const zondag = plus(maandag, 6), mee = kids.filter((k) => k.mee && k.begonnen <= zondag);
   if (kids.filter((k) => k.mee).length < 2 || !mee.length) return null;
   let verwacht = 0, aantal = 0;
   for (const k of mee) {
-    const dagen = 8 - weekdag(k.begonnen > maandag ? k.begonnen : maandag), n = (s) => k.taken.filter((t) => t.actief && t.soort === s).length;
-    verwacht += n('dag') * dagen + n('week');
+    const vrij = (d) => (k.pauzes || []).some((p) => d >= p.van && d <= (p.tot || (p.van < maandag ? zondag : vandaag)));
+    const dagen = Array.from({ length: 7 }, (_, i) => plus(maandag, i)).filter((d) => d >= k.begonnen && !vrij(d)).length, n = (s) => k.taken.filter((t) => t.actief && t.soort === s).length;
+    if (dagen) verwacht += n('dag') * dagen + n('week');
     aantal += k.regels.filter((r) => r.soort === 'taak' && gedaan(r) && r.datum >= maandag && r.datum <= zondag).length;
   }
   return verwacht ? { aantal, doel: Math.ceil(verwacht * 0.75) } : null;

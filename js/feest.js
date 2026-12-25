@@ -58,6 +58,13 @@ const DANS = [
   (f) => { const k = cos(f), d = 0.1; return { h: { a: [1.9, 0.5, -1.9, -0.5], b: plie(d), blij: 1 }, y: zak(d), kijk: k < 0 ? min(-0.12, k) : max(0.12, k) }; }
 ];
 
+// Eén stilstaand plaatje van een feest, voor het fotoalbum.
+export function prent(c, breed, hoog, kids, nr) {
+  const z = hoog / 420, w = breed / z, P = pen(c); c.save(); c.beginPath(); c.rect(0, 0, breed, hoog); c.clip(); c.scale(z, z); c.translate(0, -170); DECOR[(nr - 1) % DECOR.length](P, c, w, 2.2);
+  const s = min(1.45, w / 200); kids.forEach((k, i) => { const d = DANS[(i * 2 + nr) % DANS.length](0.8 + i), x = w * (i + 0.5) / kids.length + (kids.length === 2 ? (i ? -10 : 10) : 0); P.grond(x, 540, 40 * s, 9); figuur(c, x, 540 + d.y * s, s, { look: uiterlijk(k.wereld, k.inrichting), houding: d.h, kijk: d.kijk < 0 ? -1 : 1 }); });
+  c.restore();
+}
+
 export function feest(kids, nr, geluid = () => {}) {
   if (document.getElementById('feest')) return;
   const el = document.createElement('div'); el.id = 'feest'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', thema(nr));

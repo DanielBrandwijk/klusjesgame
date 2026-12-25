@@ -4,9 +4,12 @@
 // Opent spel.html of index.html met de nepdatabase. Bijvoorbeeld: proef.html?p=spel.html&w=paleis&punten=700&n=10&vlek=3
 (async () => {
   if (location.hostname !== 'localhost') return;
-  await Promise.all('spel.css js/spel.js js/figuur.js js/lijf.js js/turn3.js js/voetbal3.js js/shows.js js/kamers2.js js/kamers3.js js/kamers4.js js/kamers5.js js/teken.js js/maken.js js/spelregels.js js/gegevens.js js/app.js js/api.js js/regels.js js/plaatjes.js js/melding.js js/feest.js styles.css test/speler.js test/bot.js js/catalogus3.js'.split(' ').map((f) => window.echt('../' + f, { cache: 'reload' }).catch(() => 0))); // altijd de nieuwste bestanden
+  await Promise.all('spel.css js/spel.js js/figuur.js js/lijf.js js/turn3.js js/voetbal3.js js/shows.js js/kamers2.js js/kamers3.js js/kamers4.js js/kamers5.js js/teken.js js/maken.js js/spelregels.js js/gegevens.js js/app.js js/api.js js/regels.js js/plaatjes.js js/melding.js js/feest.js js/stem.js js/versie.js js/samen.js js/album.js js/datum.js js/hulp.js sw.js styles.css test/speler.js test/bot.js js/catalogus3.js'.split(' ').map((f) => window.echt('../' + f, { cache: 'reload' }).catch(() => 0))); // altijd de nieuwste bestanden
   const q = new URLSearchParams(location.search), w = q.get('w') || 'paleis', N = NEP, tekst = await (await window.echt('../' + (q.get('p') || 'spel.html'))).text();
   const { CATALOGUS } = await import('../js/spelregels.js');
+  if (q.get('uur')) { const D = Intl.DateTimeFormat; Intl.DateTimeFormat = function (l, o) { return o && o.hour ? { format: () => q.get('uur') } : new D(l, o); }; } // tijd van de dag naspelen
+  if (q.get('pin')) N.pin = q.get('pin');
+  for (const s of ['pin', 'pinvraag', 'pinouders', 'meldvraag', 'speelstand', 'stil', 'voorlezen']) localStorage.removeItem('klusjesgame.' + s);
   N.rpc.kg_begin({ p_kind: 'k1', p_wereld: w }); N.kg_kinderen[0].begonnen = N.plus(N.V, -30);
   N.regel({ kind_id: 'k1', datum: N.plus(N.V, -10), soort: 'meteen', uitkomst: 'ja', punten: +(q.get('punten') || 0) });
   for (let i = 0; i < +(q.get('vlek') || 0); i++) N.regel({ kind_id: 'k1', datum: N.plus(N.V, -1), periode: 'x' + i, soort: 'taak', uitkomst: 'nee', punten: 0 });

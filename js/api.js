@@ -55,6 +55,15 @@ async function geldigToken() {
   return sessie.token;
 }
 
+// Verzoek met toegang. Is die op de server al verlopen, dan één keer vernieuwen en opnieuw proberen.
+async function beveiligd(pad, opties) {
+  try { return await vraag(pad, { ...opties, token: await geldigToken() }); } catch (e) {
+    if (e.status !== 401 || !sessie) throw e;
+    sessie.tot = 0;
+    return vraag(pad, { ...opties, token: await geldigToken() });
+  }
+}
+
 export async function inloggen(mail, wachtwoord) {
   try {
     zetSessie(await vraag('/auth/v1/token?grant_type=password', { method: 'POST', body: { email: mail, password: wachtwoord } }));
@@ -72,27 +81,27 @@ export async function uitloggen() {
 
 // Tabellen, bijvoorbeeld: haal('kg_taken')
 export async function haal(tabel, filter = 'select=*') {
-  return vraag(`/rest/v1/${tabel}?${filter}`, { token: await geldigToken() });
+  return beveiligd(`/rest/v1/${tabel}?${filter}`);
 }
 // Bij een rij die al bestaat: 'merge-duplicates' werkt hem bij, 'ignore-duplicates' laat hem staan (en geeft niets terug).
 export async function voegToe(tabel, rij, dubbel = '') {
   const Prefer = 'return=representation' + (dubbel ? ',resolution=' + dubbel : '');
-  return (await vraag('/rest/v1/' + tabel, { method: 'POST', body: rij, headers: { Prefer }, token: await geldigToken() }))[0];
+  return (await beveiligd('/rest/v1/' + tabel, { method: 'POST', body: rij, headers: { Prefer } }))[0];
 }
 export async function verwijder(tabel, filter) {
-  const r = await vraag(`/rest/v1/${tabel}?${filter}`, { method: 'DELETE', headers: { Prefer: 'return=representation' }, token: await geldigToken() });
+  const r = await beveiligd(`/rest/v1/${tabel}?${filter}`, { method: 'DELETE', headers: { Prefer: 'return=representation' } });
   if (!r.length) throw new Error('Verwijderen is niet gelukt.');
 }
 export async function wijzig(tabel, filter, velden) {
-  const r = await vraag(`/rest/v1/${tabel}?${filter}`, { method: 'PATCH', body: velden, headers: { Prefer: 'return=representation' }, token: await geldigToken() });
+  const r = await beveiligd(`/rest/v1/${tabel}?${filter}`, { method: 'PATCH', body: velden, headers: { Prefer: 'return=representation' } });
   if (!r.length) throw new Error('Opslaan is niet gelukt.');
   return r[0];
 }
 // Functie op de server, bijvoorbeeld: functie('klusjes-melden', { vraag: 'sleutel' })
 export async function functie(naam, body) {
-  return vraag('/functions/v1/' + naam, { method: 'POST', body, token: await geldigToken() });
+  return beveiligd('/functions/v1/' + naam, { method: 'POST', body });
 }
 // Databasefuncties, bijvoorbeeld: rpc('kg_totalen', {})
 export async function rpc(naam, args) {
-  return vraag('/rest/v1/rpc/' + naam, { method: 'POST', body: args, token: await geldigToken() });
+  return beveiligd('/rest/v1/rpc/' + naam, { method: 'POST', body: args });
 }
