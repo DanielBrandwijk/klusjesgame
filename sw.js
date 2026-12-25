@@ -1,5 +1,5 @@
 // Zorgt dat de app installeerbaar is en ook zonder internet opent.
-const CACHE = 'klusjesgame-v2';
+const CACHE = 'klusjesgame-v3';
 const BESTANDEN = [
   './', './index.html', './styles.css', './spel.html', './spel.css', './config.js', './manifest.webmanifest',
   './js/app.js', './js/api.js', './js/hulp.js', './js/datum.js', './js/regels.js', './js/figuur.js',
