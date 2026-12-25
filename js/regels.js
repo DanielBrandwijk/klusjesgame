@@ -1,5 +1,5 @@
 // De spelregels: levels, vaste plekken en welke taken op een dag horen. Zonder scherm of internet, dus goed te testen.
-import { maandagVan, weekdag } from './datum.js';
+import { maandagVan, weekdag, plus } from './datum.js';
 
 // Punten die nodig zijn om aan een level te beginnen: level 1-5 kosten 100, 6-10 200, daarna 300.
 export function start(level) {
@@ -64,4 +64,42 @@ export function luisteren(regels, vandaag) {
   const n = (soort) => regels.filter((r) => r.datum === vandaag && r.soort === soort).length;
   const w = n('waarschuwing'), niet = n('niet');
   return { waarschuwing: niet < 3 && w <= niet, niet: niet < 3 && w > niet, meteen: n('meteen') < 3, aantalNiet: niet };
+}
+
+/* ---- weekoverzicht en samen een doel halen ---- */
+const gedaan = (r) => r.uitkomst === 'ja' || r.uitkomst === 'hersteld';
+
+// Hoe het in één week (maandag tot en met zondag) met de taken ging.
+export function weekVan(k, maandag, vandaag) {
+  const dagen = Array.from({ length: 7 }, (_, i) => plus(maandag, i));
+  const regels = k.regels.filter((r) => r.datum >= maandag && r.datum <= dagen[6]);
+  const taken = k.taken.map((taak) => {
+    const rijen = regels.filter((r) => r.taak_id === taak.id);
+    return {
+      taak,
+      dagen: dagen.map((d) => (rijen.find((r) => r.datum === d) || {}).uitkomst || (d < k.begonnen || d > vandaag ? 'buiten' : 'leeg')),
+      ja: rijen.filter((r) => r.uitkomst === 'ja').length,
+      mis: rijen.filter((r) => r.uitkomst !== 'ja').length
+    };
+  }).filter((x) => x.taak.actief || x.ja + x.mis).sort((a, b) => a.taak.volgorde - b.taak.volgorde);
+  const n = (soort) => regels.filter((r) => r.soort === soort).length;
+  return {
+    dagen, taken, punten: regels.reduce((s, r) => s + r.punten, 0), meteen: n('meteen'), niet: n('niet'),
+    goed: taken.filter((x) => x.ja >= 3 && !x.mis).map((x) => x.taak),
+    lastig: taken.filter((x) => x.mis >= 2).sort((a, b) => b.mis - a.mis).slice(0, 2)
+  };
+}
+
+// Het gezamenlijke weekdoel: drie kwart van alle verwachte klusjes van de kinderen samen. Bonus telt extra mee.
+// Een kind op pauze telt niet mee, zodat het doel haalbaar blijft. null = er is geen doel.
+export function samenVan(kids, maandag) {
+  const zondag = plus(maandag, 6), mee = kids.filter((k) => k.mee && !k.pauze && k.begonnen <= zondag);
+  if (kids.filter((k) => k.mee).length < 2 || !mee.length) return null;
+  let verwacht = 0, aantal = 0;
+  for (const k of mee) {
+    const dagen = 8 - weekdag(k.begonnen > maandag ? k.begonnen : maandag), n = (s) => k.taken.filter((t) => t.actief && t.soort === s).length;
+    verwacht += n('dag') * dagen + n('week');
+    aantal += k.regels.filter((r) => r.soort === 'taak' && gedaan(r) && r.datum >= maandag && r.datum <= zondag).length;
+  }
+  return verwacht ? { aantal, doel: Math.ceil(verwacht * 0.75) } : null;
 }

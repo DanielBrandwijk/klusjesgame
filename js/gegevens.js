@@ -1,7 +1,7 @@
 // Haalt alles op voor de app en het spel.
 import * as api from './api.js';
-import { vandaag, plus } from './datum.js';
-import { stand } from './regels.js';
+import { vandaag, plus, weekdag, maandagVan } from './datum.js';
+import { stand, samenVan } from './regels.js';
 import { teKiezen, vlekken } from './spelregels.js';
 
 // De hele stand als tekst, om te zien of er iets veranderd is.
@@ -16,9 +16,22 @@ export function volg(kijk) {
   }, 10000);
 }
 
+// Gezamenlijk weekdoel. Eenmaal gehaald blijft gehaald; op maandag kan de zondag nog zijn ingevuld.
+async function samenStand(kids, v, gehaald) {
+  const deze = maandagVan(v), vorige = plus(deze, -7);
+  for (const week of weekdag(v) === 1 ? [vorige, deze] : [deze]) {
+    const s = samenVan(kids, week);
+    if (!s || s.aantal < s.doel || gehaald.some((x) => x.week === week)) continue;
+    try { await api.voegToe('kg_samen', { week, ...s }, 'ignore-duplicates'); gehaald.push({ week, ...s }); } catch (e) { if (e.uitgelogd) throw e; }
+  }
+  gehaald.sort((a, b) => (a.week < b.week ? -1 : 1));
+  const laatste = gehaald.at(-1), nu = samenVan(kids, deze);
+  return { nu, klaar: gehaald.some((x) => x.week === deze), feest: laatste && laatste.week >= vorige ? gehaald.length : 0 };
+}
+
 export async function haalAlles() {
   const v = vandaag(), vanaf = plus(v, -14);
-  const [personen, kinderen, taken, dagen, regels, totalen, spel, keuzes, oefeningen] = await Promise.all([
+  const [personen, kinderen, taken, dagen, regels, totalen, spel, keuzes, oefeningen, samen] = await Promise.all([
     api.haal('gp_personen', 'select=id,naam,volgorde&soort=eq.kind&actief=is.true&order=volgorde'),
     api.haal('kg_kinderen'),
     api.haal('kg_taken', 'select=*&order=volgorde'),
@@ -27,7 +40,8 @@ export async function haalAlles() {
     api.rpc('kg_totalen', {}),
     api.haal('kg_spel'),
     api.haal('kg_keuzes', 'select=*&order=nr'),
-    api.haal('kg_oefeningen')
+    api.haal('kg_oefeningen'),
+    api.haal('kg_samen', 'select=week,aantal,doel&order=week')
   ]);
   const kids = personen.map((p) => {
     const k = kinderen.find((x) => x.kind_id === p.id);
@@ -44,5 +58,5 @@ export async function haalAlles() {
       oefeningen: Object.fromEntries(oefeningen.filter((o) => o.kind_id === p.id).map((o) => [o.oefening, o]))
     };
   });
-  return { v, g: plus(v, -1), kids };
+  return { v, g: plus(v, -1), kids, samen: await samenStand(kids, v, samen) };
 }

@@ -5,7 +5,7 @@
   const plus = (s, n) => { const d = new Date(s + 'T12:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const wd = (s) => ((new Date(s + 'T12:00Z').getUTCDay() + 6) % 7) + 1, ma = (s) => plus(s, 1 - wd(s));
   let nr = 0; const id = () => 'id' + ++nr;
-  const DB = window.NEP = { V, plus, gp_personen: [{ id: 'k1', naam: 'Kind Een', volgorde: 1 }, { id: 'k2', naam: 'Kind Twee', volgorde: 2 }], kg_kinderen: [], kg_taken: [], kg_dagen: [], kg_regels: [], kg_spel: [], kg_keuzes: [], kg_oefeningen: [], uit: false, log: [] };
+  const DB = window.NEP = { V, plus, gp_personen: [{ id: 'k1', naam: 'Kind Een', volgorde: 1 }, { id: 'k2', naam: 'Kind Twee', volgorde: 2 }], kg_kinderen: [], kg_taken: [], kg_dagen: [], kg_regels: [], kg_spel: [], kg_keuzes: [], kg_oefeningen: [], kg_samen: [], kg_push: [], uit: false, log: [] };
   const stop = (t) => { throw new Error(t); };
   const regel = (r) => DB.kg_regels.push({ id: id(), periode: null, taak_id: null, gemaakt_op: String(nr).padStart(6, '0'), ...r });
   DB.regel = regel;

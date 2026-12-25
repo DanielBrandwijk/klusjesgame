@@ -12,6 +12,7 @@ import { kamers3, dingen3 } from './kamers3.js';
 import { kamers4, dingen4 } from './kamers4.js';
 import { kamers5, dingen5 } from './kamers5.js';
 import { maken } from './maken.js';
+import { feest as samenfeest, thema } from './feest.js';
 import { STIJL, motief, klem, mix, K, licht, donker, rh, boog, pen, laag, wisLagen, wisHouding, figuur, uiterlijk } from './figuur.js';
 
 const $=i=>document.getElementById(i),PI=Math.PI,{sin,cos,abs,min,max,random,hypot}=Math;
@@ -19,7 +20,7 @@ let kid=null,inr={},ik=null; // kind, inrichting en hoe het figuur eruitziet
 const aan=slot=>(inr.aan||{})[slot]||'';
 const heeft=id=>kid.gekozen.includes(id)&&!(inr.uit||[]).includes(id);
 let hoed=''; // uit de verkleedkist, tot het spel dichtgaat
-let kids=[],gast=null; // gast = het eigen kind, zolang het bij het andere kind op bezoek is
+let samen={};let kids=[],gast=null; // gast = het eigen kind, zolang het bij het andere kind op bezoek is
 let versie=0; // telt op bij andere kleren, dan worden de plaatjes opnieuw getekend
 const kleed=()=>{versie++;ik=uiterlijk(kid.wereld,inr);if(kid.wereld==='paleis')ik.hoed=gast?'':hoed;else if(kid.stand.level>=15)ik.strepen=1};
 const mij=()=>gast?gast.ik:ik;
@@ -1460,6 +1461,10 @@ function toonMenu(){
   if(club)kaart.hidden=!op;kaart.style.order=club?1:0;kaart.querySelector('b').textContent=club?'Clubhuis':'Paleis';
   kaart.querySelector('span').textContent=(op>1?`${op} van de ${l.length} kamers zijn open.`:club?'Loop rond in de kleedkamer.':'Loop rond en maak je kamer mooi.')+(straks?` ${straks.naam} vanaf level ${straks.vanaf}.`:'');
   const ander=kids.find(k=>k.mee&&k.id!==kid.id&&k.wereld);$('bezoek').hidden=!ander||s.level<21;if(ander){$('bezoek').textContent='Op bezoek bij '+ander.naam;$('bezoek').onclick=()=>opBezoek(ander)}
+  /* samen een weekdoel halen */
+  const{nu:wd,klaar,feest:fnr}=samen;$('samen').hidden=!wd&&!fnr;$('sk').textContent='Samen deze week';$('sv').parentNode.hidden=!wd;
+  if(wd)$('sv').style.width=min(100,wd.aantal/wd.doel*100)+'%';$('st').textContent=!wd?'':klaar?'Gehaald! Jullie hebben het samen gedaan.':`${wd.aantal} van ${wd.doel} klusjes, nog ${max(1,wd.doel-wd.aantal)} tot het feest.`;
+  $('feestknop').hidden=!fnr;if(fnr){$('feestknop').textContent='Naar het '+thema(fnr).toLowerCase();$('feestknop').onclick=()=>samenfeest(kids.filter(k=>k.mee),fnr,toon)}
   /* de eerstvolgende show of het eerstvolgende toernooi, en de mooiste beker tot nu toe */
   for(const[ga,l,begin,start]of[['turn',TURNSHOWS,'turnen','streksprong'],['voetbal',TOERNOOIEN,'voetballen','dribbelen']]){const alle=ga==='turn'?[{id:'turnshow',naam:'turnshow',vanaf:10,goud:'Je hebt de gouden beker van de turnshow!'},...Object.entries(l).map(([id,q])=>({id,...q}))]:Object.entries(l).map(([id,q])=>({id,...q})),doel=alle.find(q=>q.vanaf>=s.level)||alle[alle.length-1],best=alle.filter(q=>(kid.oefeningen[q.id]||{}).best===3).pop();
     document.querySelector(`[data-ga=${ga}] span`).textContent=best?best.goud:`Leer ${begin}, van ${start} tot ${doel.naam.toLowerCase().replace('nederlands','Nederlands').replace('europa','Europa').replace('europees','Europees')}`}
@@ -1487,7 +1492,7 @@ async function laad(){
 }
 function neem(D){
   const k=D.kids.find(x=>x.mee&&x.id===lees('speelstand'));if(!k){location.replace('./');return false}
-  if(gast)return false;gezien=afdruk(D);const w=kid&&kid.wereld;kids=D.kids;kid=k;inr=k.inrichting;kleed();if(w!==kid.wereld)wisLagen();return true;
+  if(gast)return false;gezien=afdruk(D);const w=kid&&kid.wereld;kids=D.kids;samen=D.samen;kid=k;inr=k.inrichting;kleed();if(w!==kid.wereld)wisLagen();return true;
 }
 /* vanzelf bijwerken, alleen op het beginscherm van het spel */
 const vrij=()=>kid&&!nu&&!gast&&!bezig&&!$('vel').open&&!$('menu').hidden;

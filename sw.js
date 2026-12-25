@@ -1,10 +1,10 @@
 // Zorgt dat de app installeerbaar is en ook zonder internet opent.
-const CACHE = 'klusjesgame-v7';
+const CACHE = 'klusjesgame-v8';
 const BESTANDEN = [
   './', './index.html', './styles.css', './spel.html', './spel.css', './config.js', './manifest.webmanifest',
   './js/app.js', './js/api.js', './js/hulp.js', './js/datum.js', './js/regels.js', './js/figuur.js',
   './js/gegevens.js', './js/spelregels.js', './js/spel.js', './js/kamers2.js',
-  './js/lijf.js', './js/turn3.js', './js/shows.js', './js/voetbal3.js', './js/teken.js', './js/kamers3.js', './js/kamers4.js', './js/kamers5.js', './js/catalogus3.js', './js/maken.js',
+  './js/lijf.js', './js/turn3.js', './js/shows.js', './js/voetbal3.js', './js/teken.js', './js/kamers3.js', './js/kamers4.js', './js/kamers5.js', './js/catalogus3.js', './js/maken.js', './js/plaatjes.js', './js/melding.js', './js/feest.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'
 ];
 
@@ -37,5 +37,20 @@ self.addEventListener('fetch', (e) => {
     return (await cache.match(req, { ignoreSearch: true }))
       || (req.mode === 'navigate' ? await cache.match('./index.html') : null)
       || net;
+  })());
+});
+
+// De avondmelding.
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (err) { /* lege melding */ }
+  e.waitUntil(self.registration.showNotification(d.titel || 'Tijd voor het avondrondje', { body: d.tekst || '', icon: './icons/icon-192.png', tag: d.tag || 'rondje', data: { url: d.url || './' } }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const doel = new URL(e.notification.data?.url || './', self.registration.scope).href;
+  e.waitUntil((async () => {
+    const v = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).find((c) => c.url.startsWith(self.registration.scope));
+    return v ? v.focus() : self.clients.openWindow(doel);
   })());
 });

@@ -9,6 +9,9 @@ Taken afvinken, avondrondje en levels. Gewone HTML/CSS/JS met Supabase voor inlo
 - Hoofdstuk 3-8 (level 21-80, samen 22.500 punten): `js/turn3.js` en `js/voetbal3.js` (nieuwe oefeningen), `js/lijf.js` (houdingen van de turnster), `js/shows.js` (kampioenschappen en toernooien op level 30, 40 ... 80), `js/kamers3.js` t/m `js/kamers5.js` (kamers en spullen; sjablonen in `js/teken.js`), `js/catalogus3.js` (180 keuzes per wereld met kleuren en patronen in `STIJL`) en `js/maken.js` (taart, schilderij, interview). Vanaf level 21 kan een kind bij het andere kind op bezoek (`opBezoek`): kijken mag, opslaan is dan geblokkeerd. Na level 80 blijft alles speelbaar, maar komt er niets nieuws bij.
 - `js/spelregels.js`: de 240 keuzes per wereld (de eerste 30 per 50 punten, daarna per 100; ook bewaakt in `kg_kies`), wanneer oefeningen opengaan en hoeveel stof of modder er ligt. `js/gegevens.js`: haalt alles op voor app en spel.
 - `test/proef.html`: opent app of spel met een nagebootste database. `test/speler.js` speelt vanzelf en maakt met `reeks()` een beeldreeks om een beweging te controleren en met `kamers()` een overzicht van kamers; zet daarvoor tijdelijk een testhaakje `window.__proef` in `spel.js`.
+- `js/plaatjes.js`: plaatjes bij taken. Kolom `plaatje` in `kg_taken`; leeg = gekozen op naam met `raad()`.
+- `js/melding.js`: avondmelding per telefoon (`kg_push`). Elk kwartier kijkt de database (`gezin.kg_melden`, cron `klusjes-melden`) of er een rondje openstaat en roept dan de serverfunctie `klusjes-melden` aan.
+- Weekoverzicht: `weekVan()` in `js/regels.js`. Samen een weekdoel: `samenVan()`, drie kwart van de verwachte klusjes; gehaalde weken staan in `kg_samen`. Het feest staat in `js/feest.js` (6 thema's om de beurt) en blijft open tot het eind van de week erna.
 - `sw.js`: offline openen. Bestand gewijzigd? Verhoog `CACHE`.
 
 ## Database

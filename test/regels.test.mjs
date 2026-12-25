@@ -88,3 +88,23 @@ test('luisteren: eerst waarschuwen, hoogstens drie keer', () => {
   zet('niet'); zet('waarschuwing'); zet('niet'); zet('waarschuwing'); zet('niet');
   assert.deepEqual([luisteren(r, v).waarschuwing, luisteren(r, v).niet], [false, false]);
 });
+
+test('weekoverzicht en samen', async () => {
+  const { weekVan, samenVan } = await import('../js/regels.js');
+  const taken = [{ id: 't', soort: 'dag', actief: true, volgorde: 1 }, { id: 'w', soort: 'week', actief: true, volgorde: 2 }, { id: 'b', soort: 'bonus', actief: true, volgorde: 3 }];
+  const r = (datum, uitkomst, taak_id = 't', punten = 10) => ({ datum, uitkomst, taak_id, soort: 'taak', punten });
+  const ma = '2027-01-04', a = { mee: true, begonnen: '2027-01-01', taken, regels: [r('2027-01-03', 'ja'), r('2027-01-04', 'ja'), r('2027-01-05', 'nee', 't', -5), r('2027-01-06', 'hersteld', 't', 0), r('2027-01-06', 'ja', 'b')] };
+  const w = weekVan(a, ma, '2027-01-07');
+  assert.deepEqual(w.taken[0].dagen, ['ja', 'nee', 'hersteld', 'leeg', 'buiten', 'buiten', 'buiten']);
+  assert.equal(w.punten, 15);
+  assert.equal(w.lastig[0].mis, 2);
+  const b = { mee: true, begonnen: '2027-01-08', taken, regels: [] }; // vrijdag begonnen: 3 dagen + 1 weektaak
+  assert.deepEqual(samenVan([a, b], ma), { aantal: 3, doel: 9 }); // 0,75 x (8 + 4)
+  assert.deepEqual(samenVan([a, { ...b, pauze: true }], ma), { aantal: 3, doel: 6 });
+  assert.equal(samenVan([a], ma), null);
+});
+test('plaatjes bij de beginlijst', async () => {
+  const { raad } = await import('../js/plaatjes.js');
+  assert.deepEqual(['Tanden poetsen, ochtend', 'Schone kleren aan', 'Bed opmaken', 'Wc hygiëne', 'Kleren opruimen: vies in de wasmand, schoon in de kast', 'Tanden poetsen, avond', 'Kamer opruimen', 'Kleren opvouwen', 'Tafel dekken', 'Tafel afruimen', 'Iets geks'].map(raad),
+    ['tandochtend', 'kleren', 'bed', 'wc', 'was', 'tandavond', 'kamer', 'vouwen', 'dekken', 'afruimen', 'ster']);
+});

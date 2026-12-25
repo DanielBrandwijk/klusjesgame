@@ -88,6 +88,10 @@ export async function wijzig(tabel, filter, velden) {
   if (!r.length) throw new Error('Opslaan is niet gelukt.');
   return r[0];
 }
+// Functie op de server, bijvoorbeeld: functie('klusjes-melden', { vraag: 'sleutel' })
+export async function functie(naam, body) {
+  return vraag('/functions/v1/' + naam, { method: 'POST', body, token: await geldigToken() });
+}
 // Databasefuncties, bijvoorbeeld: rpc('kg_totalen', {})
 export async function rpc(naam, args) {
   return vraag('/rest/v1/rpc/' + naam, { method: 'POST', body: args, token: await geldigToken() });

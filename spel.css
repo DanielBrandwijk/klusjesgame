@@ -82,3 +82,8 @@ h1{font-size:clamp(34px,8vw,50px);line-height:1.05;font-weight:800;margin:0 0 18
 .antwoorden{display:grid;gap:10px}
 .antwoorden button{min-height:58px;padding:8px 16px;border-radius:24px;background:#f1e6f5;font-weight:700;font-size:19px}
 #vel .kop{padding:20px 12px;font-size:30px;line-height:1.1;font-weight:800;text-align:center;background:#fff8e8;border-radius:16px}
+
+#samen{margin-bottom:14px;padding:12px 16px;background:#fff;border-radius:22px;max-width:520px}
+#samen b{font-size:19px;font-weight:800}#samen span{display:block;font-weight:700}
+#sv{display:block;height:100%;min-width:14px;background:linear-gradient(#8fe0a0,#2fa85a);border-radius:7px}
+#feestknop{width:100%;margin-top:10px;padding:0 18px;border-radius:26px;background:var(--geel);box-shadow:0 4px 0 #c98a00;font-size:19px;font-weight:800}
