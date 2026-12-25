@@ -111,7 +111,7 @@ window.showtest = (nr, cijfer, eigen = []) => {
 window.showblad = (l, laatste) => { let e = document.getElementById('shots'); if (e) e.remove(); e = document.createElement('div'); e.id = 'shots'; e.style.cssText = 'position:fixed;inset:0;z-index:99;background:#fff;display:flex;flex-wrap:wrap;align-content:flex-start;gap:3px'; document.body.append(e); return l.map((q) => { const [t, s] = showtest(...q); e.append(...(laatste ? s.slice(-1) : s)); return t; }); };
 // Eigen klok: tijd(ms) laat het spel zoveel tijd verder lopen, los van hoe snel het venster tekent.
 window.eigenKlok = () => {
-  let nu = performance.now(), rij = []; performance.now = () => nu; window.requestAnimationFrame = (g) => rij.push(g);
+  let nu = performance.now(), rij = []; const b = Date.now() - nu; performance.now = () => nu; Date.now = () => b + nu; window.requestAnimationFrame = (g) => rij.push(g);
   window.tijd = (ms) => { for (const eind = nu + ms; nu < eind;) { nu += 1000 / 60; const l = rij; rij = []; l.forEach((g) => g(nu)); } };
 };
 // Speelt 'Samen spelen' met echte tikken en veegbewegingen. Eerst eigenKlok() en een spel starten.
@@ -140,4 +140,23 @@ window.fotoblad = (per = 4, w = innerWidth / 4) => {
   const l = [], b = () => { const d = document.getElementById('doek'), k = document.createElement('canvas'); k.width = w; k.height = w * d.height / d.width; k.getContext('2d').drawImage(d, 0, 0, k.width, k.height); l.push(k); };
   b.toon = (van = 0, tot = 99) => { let e = document.getElementById('shots'); if (e) e.remove(); e = document.createElement('div'); e.id = 'shots'; e.style.cssText = 'position:fixed;inset:0;z-index:99;background:#fff;display:flex;flex-wrap:wrap;align-content:flex-start'; e.append(...l.slice(van, tot)); document.body.append(e); return l.length; };
   return b;
+};
+// Beeldreeks van een los doek (bijvoorbeeld de opruimrace): elke stap ms verder, uitgesneden vak [x, y, b, h] in schermpunten.
+window.strook = (kies, n, stap, vak, per = 4) => {
+  const d = document.querySelector(kies), z = d.width / innerWidth, [x, y, b, h] = vak, e = document.createElement('canvas'), w = innerWidth / per, hh = h * w / b; e.width = innerWidth * 2; e.height = hh * Math.ceil(n / per) * 2; e.id = 'shots';
+  const oud = document.getElementById('shots'); if (oud) oud.remove(); e.style.cssText = `position:fixed;left:0;top:0;width:${innerWidth}px;z-index:99;background:#fff`; const c = e.getContext('2d'); c.scale(2, 2);
+  for (let i = 0; i < n; i++) { if (typeof stap === 'function') stap(i); else tijd(stap); c.drawImage(d, x * z, y * z, b * z, h * z, i % per * w, Math.floor(i / per) * hh, w - 2, hh - 2); }
+  document.body.append(e); return n;
+};
+// Laat twee kinderen samenwerken met echte tikken. naast(nr, kind) = hoeveel seconden naast het goede moment, of null = niet tikken.
+window.teambot = (naast = () => 0) => {
+  const d = document.getElementById('doek'), al = new Set();
+  const tik = (i) => { const o = { clientX: innerWidth * (i ? 0.75 : 0.25), clientY: innerHeight * 0.9, pointerId: 5 + i, isPrimary: !i, bubbles: true, cancelable: true }; d.dispatchEvent(new PointerEvent('pointerdown', o)); d.dispatchEvent(new PointerEvent('pointerup', o)); };
+  return (ms) => {
+    for (let q = 0; q < ms; q += 1000 / 60) {
+      const s = __proef.nu; tijd(1000 / 60); if (!s) continue;
+      if (s.id === 'duoG' && s.fase === 'vlucht') { const nr = s.n + ':' + s.ballen, n = naast(s.n, 1 - s.h); if (n !== null && !al.has(nr) && s.t >= s.T.vlucht + n) { al.add(nr); tik(1 - s.h); } }
+      if (s.id === 'duoS' && s.fase === 'spring') for (const i of [0, 1]) for (let k = 1; k < 6; k++) { const nr = [s.nr, i, k].join(), n = naast(s.nr * 5 + k, i); if (n !== null && !al.has(nr) && s.t >= k * 1.78 + n) { al.add(nr); tik(i); } }
+    }
+  };
 };

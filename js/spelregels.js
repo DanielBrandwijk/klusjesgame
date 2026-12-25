@@ -192,6 +192,19 @@ export function strafStand(a, b, n = 5, extra = 3) {
 }
 export const showMedaille = (gemiddeld) => (gemiddeld >= 9 ? 3 : gemiddeld >= 7.5 ? 2 : 1);
 
+/* ---- samenwerken: één uitslag voor allebei, dus niemand verliest ---- */
+// Tik of vangst: 3 = precies, 2 = goed, 1 = net te vroeg of te laat, 0 = mis. ruim = hoeveel speling er is.
+export const tikWaarde = (verschil, ruim = 1) => { const a = Math.abs(verschil) / ruim; return a < 0.09 ? 3 : a < 0.17 ? 2 : a < 0.27 ? 1 : 0; };
+export const vangMedaille = (aantal) => (aantal >= 40 ? 3 : aantal >= 20 ? 2 : 1);
+// Turnshow met z'n tweeën: per sprong de tikken van beide kinderen en hoe gelijk ze waren (0-3). Geeft drie cijfers van 6 tot en met 10.
+export function samenCijfers(sprongen) {
+  const n = sprongen.length, waarde = ({ a, b, gelijk }) => (a + b + 2 * gelijk) / 12; // gelijk springen telt het zwaarst
+  return [0, 1, 2].map((j) => {
+    const deel = sprongen.slice(Math.floor((j * n) / 3), Math.max(Math.floor((j * n) / 3) + 1, Math.floor(((j + 1) * n) / 3)));
+    return Math.round(6 + 4 * (deel.reduce((s, x) => s + waarde(x), 0) / deel.length));
+  });
+}
+
 // Toernooi: 4 kansen per wedstrijd, bij gelijk een extra bal. gespeeld = aantal kansen dat voorbij is.
 export function wedstrijd(gespeeld, voor, tegen) {
   if (gespeeld < 4) return 'verder';

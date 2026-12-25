@@ -196,3 +196,18 @@ dialog h2 { margin-top: 0; }
 .cijfers [data-cijfer="wis"] { font-size: 19px; }
 .vraag > .twee { width: min(100%, 420px); margin-top: 10px; }
 .vraag > .twee button { min-height: 60px; padding: 6px 10px; font-size: 20px; border-radius: 30px; }
+/* reeksen, ideeën en briefjes */
+.taak .reeks { font-weight: 700; color: #8a4b00; }
+.sticker { width: 74px; height: 77px; flex: none; }
+.stickers p { display: flex; align-items: center; gap: 12px; margin: 10px 0 0; padding: 8px 16px 8px 10px; text-align: left; font-size: 18px; line-height: 1.2; background: #fff; border-radius: 22px; }
+.stickers b { display: block; font-size: 20px; }
+.idee { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; text-align: left; line-height: 1.2; }
+.idee b { font-size: 19px; }
+.idee small { margin-top: 2px; }
+.ideeknop { width: 100%; margin-bottom: 8px; padding: 10px 14px; border-radius: 20px; }
+.ideeknop .idee { width: 100%; margin: 0; }
+.ideeknop b { font-size: 17px; }
+.groei > button, .breed { width: 100%; margin-top: 10px; }
+.kaart > button[data-doe="race"], .kaart > button[data-doe="brief"], .zomoet > button { width: 100%; }
+.zomoet > button { margin-bottom: 10px; }
+.log small { margin-top: 2px; }

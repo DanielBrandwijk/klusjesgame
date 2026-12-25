@@ -17,13 +17,18 @@ Taken afvinken, avondrondje en levels. Gewone HTML/CSS/JS met Supabase voor inlo
 - Pincode voor ouders: geldt voor het hele gezin, staat versleuteld in de database (`kg_pin_*`). Vergeten: opnieuw inloggen met het wachtwoord. Zonder pincode blijft de som staan.
 - `js/stem.js`: voorlezen met de stem van de telefoon, per telefoon aan of uit. Uitleg per taak: kolom `uitleg`, één stap per regel.
 - `js/samen.js`: samen spelen op één telefoon (strafschoppen en turnwedstrijd). Leent `voetbal` en `turn` uit `spel.js`; kost het kind van dit spel één beurt. Training telt hier niet mee, zodat het eerlijk blijft.
+- `js/samenwerk.js`: samenwerken op één telefoon (`duoG` overgooien, `duoS` samen turnshow). Links tikt het ene kind, rechts het andere, ook tegelijk. De beker komt bij allebei in `kg_oefeningen` als `samen-gooien` en `samen-spring`.
+- `js/race.js`: opruimrace van vijf minuten, met zelfgemaakte muziek. Werkt in de app (daarna afvinken, met pincode) en in het spel.
+- `js/groei.js`: ideeën voor moeilijkere taken. Elk half jaar na de start stelt de app er een voor; het antwoord staat in `kg_groei`.
+- Briefjes van papa of mama: `kg_briefjes`. Ze liggen in de eigen kamer (`BRIEF` in `spel.js`) en staan na het lezen in het album.
+- Reeksen: `kg_reeksen` telt per dagtaak hoeveel dagen op rij; stickers bij `MIJLPALEN` in `js/regels.js`. Een dag missen kost niets, de reeks begint opnieuw. Vrije en niet ingevulde dagen breken de reeks niet.
 - `js/album.js`: fotoalbum. Foto's staan in `kg_fotos` (hoogstens 80 per kind); bekers, vaste levels en feesten worden getekend uit de gewone gegevens.
 - `js/versie.js`: zet een nieuwe versie vanzelf aan als er niets open staat.
 - Terugknop van de telefoon in het spel: `waak()` en `stapTerug()` in `spel.js`.
 - `sw.js`: offline openen. Bestand gewijzigd? Verhoog `CACHE`; nieuw bestand? Zet het ook in `BESTANDEN`.
 
 ## Database
-Zelfde Supabase-project als de Gezinsplanner, tabellen `kg_kinderen`, `kg_taken`, `kg_dagen`, `kg_regels`, `kg_spel` (beurten en inrichting), `kg_keuzes`, `kg_oefeningen`, `kg_pauzes`, `kg_fotos`.
+Zelfde Supabase-project als de Gezinsplanner, tabellen `kg_kinderen`, `kg_taken`, `kg_dagen`, `kg_regels`, `kg_spel` (beurten en inrichting), `kg_keuzes`, `kg_oefeningen`, `kg_pauzes`, `kg_fotos`, `kg_briefjes`, `kg_groei`.
 Beurten worden in de database geteld bij elke gedane taak (hoogstens 10). Spelen loopt via `kg_beurt`, `kg_oefening` en `kg_kies`.
 Alleen accounts in `gezin.leden` hebben toegang. Invullen loopt via `kg_begin`, `kg_zet`, `kg_rondje`, `kg_luister` en `kg_herstel`; die bewaken de spelregels.
 Punten staan per regel vast: een taak later aanpassen verandert oude punten niet. Het level wordt in de app nagerekend uit `kg_totalen`.

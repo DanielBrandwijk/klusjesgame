@@ -120,3 +120,14 @@ export function samenVan(kids, maandag, vandaag) {
   }
   return verwacht ? { aantal, doel: Math.ceil(verwacht * 0.75) } : null;
 }
+
+/* ---- reeksen: hoeveel keer achter elkaar gedaan ---- */
+// De aantallen staan ook in de databasefunctie kg_reeksen.
+export const MIJLPALEN = [7, 14, 30, 60, 100, 200, 365, 500];
+export const volgendeSticker = (nu) => MIJLPALEN.find((n) => n > nu) || null;
+// Welke stickers er tussen twee standen bij zijn gekomen; opnieuw gehaald telt ook.
+export function nieuweStickers(oud, nieuw) {
+  const keer = (l, taak, n) => (((l.find((r) => r.taak === taak) || { stickers: [] }).stickers.find((s) => s.n === n)) || { keer: 0 }).keer;
+  return nieuw.flatMap((r) => r.stickers.filter((s) => s.keer > keer(oud, r.taak, s.n)).map((s) => ({ taak: r.taak, n: s.n })));
+}
+export const aantalStickers = (reeksen) => reeksen.reduce((a, r) => a + r.stickers.reduce((b, s) => b + s.keer, 0), 0);

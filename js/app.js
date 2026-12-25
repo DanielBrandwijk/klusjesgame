@@ -2,14 +2,16 @@
 import * as api from './api.js';
 import { esc, meld, lees, bewaar } from './hulp.js';
 import { weekdag, dagNaam, maandagVan, plus, WEEKDAGEN } from './datum.js';
-import { takenVan, goedTeMaken, luisteren, weekVan, rondjeVan, nogInTeVullen, opPauze } from './regels.js';
+import { takenVan, goedTeMaken, luisteren, weekVan, rondjeVan, nogInTeVullen, opPauze, nieuweStickers } from './regels.js';
 import { haalAlles, afdruk, volg } from './gegevens.js';
 import { figuur, uiterlijk } from './figuur.js';
-import { plaatje, teken, raad, KEUZES } from './plaatjes.js';
+import { plaatje, teken, raad, sticker, KEUZES } from './plaatjes.js';
 import { kanMelden, meldStand, meldAan, meldTijd, meldAf } from './melding.js';
 import { feest, thema } from './feest.js';
 import { kanLezen, vanzelf, zetVanzelf, zeg, zwijg, LUID } from './stem.js';
 import { houdBij } from './versie.js';
+import { voorstel, ideeenVoor, hoeLang } from './groei.js';
+import { race } from './race.js';
 
 const scherm = document.getElementById('scherm');
 const vel = document.getElementById('vel');
@@ -26,6 +28,7 @@ let wegSinds = 0;      // wanneer de app uit beeld ging
 let melding = null;    // avondmelding op deze telefoon: null = uit
 let vorigeWeek = false; // weekoverzicht: deze of vorige week
 const gekozenDag = {}; // per kind: vandaag of gisteren bekijken
+const welkIdee = {};   // per kind: hoeveel ideeën voor een nieuwe taak er al zijn overgeslagen
 
 const WERELD = { paleis: 'Paleis en turnzaal', voetbal: 'Voetbal' };
 const SOORT = { dag: 'Elke dag', week: 'Eén keer per week', bonus: 'Bonus' };
@@ -82,7 +85,7 @@ function thuis() {
         ${speelKnop(k)}
       </div></section>`;
   };
-  scherm.innerHTML = `<header class="boven"><h1>${esc(dagNaam(D.v))}</h1><a class="terug" href="#/ouders">Ouders</a></header>${pinKaart() || meldKaart()}<div class="kinderen">${D.kids.map(kaart).join('')}</div>${samenKaart()}`;
+  scherm.innerHTML = `<header class="boven"><h1>${esc(dagNaam(D.v))}</h1><a class="terug" href="#/ouders">Ouders</a></header>${pinKaart() || meldKaart() || groeiKaart()}<div class="kinderen">${D.kids.map(kaart).join('')}</div>${samenKaart()}`;
 }
 
 // Vraagt één keer per telefoon om een pincode te kiezen, zolang er nog geen is.
@@ -96,6 +99,34 @@ function meldKaart() {
   if (melding || lees('meldvraag') || !kanMelden() || Notification.permission !== 'default' || !D.kids.some((k) => k.mee)) return '';
   return `<section class="kaart"><h2>Avondmelding op deze telefoon?</h2><p>Je krijgt om 19.00 uur een melding, alleen als het avondrondje nog niet is ingevuld.</p>
     <div class="twee"><button data-doe="meldnee">Niet nu</button><button class="hoofd" data-doe="meldja">Aanzetten</button></div></section>`;
+}
+// Elk half jaar een idee voor een iets moeilijkere taak. De ouders beslissen.
+function groeiKaart() {
+  const k = D.kids.find((x) => voorstel(x, D.v));
+  if (!k) return '';
+  const { stap, ideeen } = voorstel(k, D.v), x = ideeen[(welkIdee[k.id] || 0) % ideeen.length];
+  return `<section class="kaart groei"><h2>${esc(k.naam)} doet al ${hoeLang(stap)} mee</h2><p>Klaar voor iets moeilijkers? Een idee:</p>${ideeRij(x)}
+    <div class="twee"><button data-doe="idee" data-kind="${k.id}">Ander idee</button><button class="hoofd" data-doe="groeija" data-kind="${k.id}" data-naam="${esc(x.naam)}" data-stap="${stap}">Toevoegen</button></div>
+    <button data-doe="groeinee" data-kind="${k.id}" data-stap="${stap}">Nu niet nodig</button></section>`;
+}
+const ideeRij = (x) => `<div class="idee">${teken(x.plaatje)}<span><b>${esc(x.naam)}</b><small>${SOORT[x.soort]}, +${x.plus}${x.min ? ` / −${x.min}` : ''}. ${esc(x.waarom)}</small></span></div>`;
+function ideeenVel(k) {
+  const l = ideeenVoor(k.taken, 99).reverse(), kop = { 1: 'Een klein stapje', 2: 'Iets moeilijker', 3: 'Al best groot', 4: 'Voor grote kinderen' };
+  vel.innerHTML = `<h2 id="velKop">Ideeën voor ${esc(k.naam)}</h2><p>Elk half jaar stelt de app er vanzelf één voor. Je mag er ook nu al een kiezen.</p>
+    ${[1, 2, 3, 4].map((n) => { const q = l.filter((x) => x.vanaf === n); return q.length ? `<h3>${kop[n]}</h3>${q.map((x) => `<button class="ideeknop" data-doe="groeija" data-kind="${k.id}" data-naam="${esc(x.naam)}">${ideeRij(x)}</button>`).join('')}` : ''; }).join('')}
+    <button class="groot" data-doe="sluit">Sluiten</button>`;
+  vel.showModal(); vel.scrollTop = 0;
+}
+/* ---- briefje van papa of mama ---- */
+const briefPlek = (k) => (k.wereld === 'paleis' ? 'in het paleis' : k.stand.level >= 11 ? 'in de kleedkamer' : 'in het spel');
+function briefVel(k) {
+  vel.innerHTML = `<form data-form="brief" data-kind="${k.id}"><h2 id="velKop">Briefje voor ${esc(k.naam)}</h2><p>Schrijf wat er goed ging. Punten horen er niet bij.</p>
+    <label class="veld">Wat ging er goed?<textarea name="tekst" maxlength="300" rows="4" required></textarea></label>
+    <label class="veld">Van<input name="van" maxlength="20" required value="${esc(lees('van') || '')}"></label>
+    <div class="twee"><button type="button" data-doe="van">Papa</button><button type="button" data-doe="van">Mama</button></div>
+    <p class="fout" role="alert"></p><button class="groot">Briefje bezorgen</button><button type="button" class="breed" data-doe="sluit">Annuleren</button>
+    ${k.briefjes.length ? `<h3>Nog niet gelezen</h3><ul class="log">${k.briefjes.map((b) => `<li><span>${esc(b.tekst)}<small>Van ${esc(b.van)}</small></span><button type="button" data-doe="briefweg" data-id="${b.id}">Weghalen</button></li>`).join('')}</ul>` : ''}</form>`;
+  vel.showModal();
 }
 function samenKaart() {
   const { nu, klaar, feest: nr } = D.samen;
@@ -112,18 +143,29 @@ function taakKnop(k, x, dag) {
     open: t.soort === 'week' ? `Uiterlijk ${WEEKDAGEN[t.uiterlijk]}` : t.soort === 'bonus' ? 'Mag, hoeft niet' : 'Nog niet gedaan',
     ja: 'Gedaan', nee: 'Niet gedaan. Toch wel? Tik hier', hersteld: 'Goedgemaakt', eerder: x.rij ? 'Al gedaan op ' + WEEKDAGEN[weekdag(x.rij.datum)] : ''
   }[status];
-  const punten = status === 'open' || status === 'eerder' ? '+' + t.plus : pt(x.rij.punten);
+  const punten = status === 'open' || status === 'eerder' ? '+' + t.plus : pt(x.rij.punten), reeks = (k.reeksen.find((r) => r.taak === t.id) || {}).nu || 0;
   const vast = status === 'eerder' || status === 'hersteld';
   return `<li class="metuitleg"><button class="taak ${status}" data-doe="zet" data-kind="${k.id}" data-taak="${t.id}" data-dag="${dag}" data-aan="${status !== 'ja'}" aria-pressed="${status === 'ja' || status === 'eerder'}" ${vast ? 'disabled' : ''}>
-    <i class="vink" aria-hidden="true"></i>${plaatje(t)}<span><b>${esc(t.naam)}</b><small>${uitleg}${klaar && status === 'open' && x.moet ? ' (nieuw)' : ''}</small></span><em>${punten}</em></button>${uitlegKnop(t, k)}</li>`;
+    <i class="vink" aria-hidden="true"></i>${plaatje(t)}<span><b>${esc(t.naam)}</b><small>${uitleg}${klaar && status === 'open' && x.moet ? ' (nieuw)' : ''}</small>${reeks > 1 ? `<small class="reeks">${reeks} dagen op rij</small>` : ''}</span><em>${punten}</em></button>${uitlegKnop(t, k)}</li>`;
 }
 // Uitleg bekijken of laten voorlezen. Dat mag ook zonder pincode.
 const uitlegKnop = (t, k, tekst = '') => (t.uitleg || kanLezen() ? `<button class="uitlegknop" data-doe="uitleg" data-kind="${k.id}" data-taak="${t.id}" ${tekst ? '' : `aria-label="Uitleg bij ${esc(t.naam)}"`}>${LUID}${tekst}</button>` : '');
 function uitlegVel(t) {
   const stappen = (t.uitleg || '').split('\n').map((s) => s.trim()).filter(Boolean);
   vel.innerHTML = `<div class="zomoet">${plaatje(t)}<h2 id="velKop">${esc(t.naam)}</h2>${stappen.length ? `<ol>${stappen.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : '<p>Hier staat nog geen uitleg. Die kun je bij Ouders toevoegen.</p>'}
+    ${OPRUIM.includes(t.plaatje || raad(t.naam)) ? `<button data-doe="race" data-kind="${t.kind_id}">Opruimrace op muziek</button>` : ''}
     <div class="twee">${kanLezen() ? `<button data-doe="nogeens" data-taak="${t.id}">${LUID}Nog een keer</button>` : ''}<button class="hoofd" data-doe="sluit">Sluiten</button></div></div>`;
   vel.showModal(); zeg(t.naam, t.uitleg);
+}
+// Opruimrace: vijf minuten op muziek. Daarna kun je de opruimtaken van vandaag die nog open staan meteen afvinken.
+const OPRUIM = ['kamer', 'was', 'vouwen', 'afruimen', 'bed'];
+function beginRace(k) {
+  const open = k.pauze ? [] : takenVan(D.v, k.taken, k.regels).filter((x) => x.status === 'open' && OPRUIM.includes(x.taak.plaatje || raad(x.taak.naam))).map((x) => x.taak);
+  const volgorde = (t) => OPRUIM.indexOf(t.plaatje || raad(t.naam));
+  race({
+    naam: k.naam, wereld: k.wereld, look: uiterlijkVan(k.id), taken: open.sort((a, b) => volgorde(a) - volgorde(b)), stil: () => !!lees('stil'), zetStil: (s) => bewaar('stil', s ? 1 : null), naAfloop: () => tekenPoppen(),
+    afvinken: (taak) => { const werk = () => DOEN.zet({ taak, dag: D.v, aan: 'true' }); if (mag()) werk(); else vraagPin(werk); }
+  });
 }
 const taakBij = (id) => D.kids.flatMap((k) => k.taken).find((t) => t.id === id);
 
@@ -154,6 +196,8 @@ function kindScherm(k) {
       <button class="min" data-doe="luister" data-kind="${k.id}" data-soort="niet" ${lu.niet ? '' : 'disabled'}>Niet geluisterd<em>−5</em></button></div>
       <p class="klein">${lu.aantalNiet >= 3 ? 'Vandaag gaan hier geen punten meer af.' : lu.niet ? 'Er is gewaarschuwd.' : 'Eerst een waarschuwing, daarna pas minpunten.'}</p>
       ${vandaagLuister.length ? `<ul class="log">${vandaagLuister.map((r) => `<li><span>${uitslagNaam(r)}</span><b>${pt(r.punten)}</b><button data-doe="weg" data-id="${r.id}" aria-label="${naamVan(r)} weghalen">Weghalen</button></li>`).join('')}</ul>` : ''}</section>` : ''}
+    <section class="kaart"><h2>Opruimrace</h2><p>Vijf minuten opruimen op muziek. ${esc(k.naam)} loopt mee naar de speelgoedkist.</p><button data-doe="race" data-kind="${k.id}">Naar de race</button></section>
+    <section class="kaart"><h2>Briefje schrijven</h2><p>Wat ging er goed? ${esc(k.naam)} vindt je briefje ${briefPlek(k)}.</p>${k.briefjes.length ? `<p class="klein">${k.briefjes.length === 1 ? 'Eén briefje is' : k.briefjes.length + ' briefjes zijn'} nog niet gelezen.</p>` : ''}<button data-doe="brief" data-kind="${k.id}">Briefje schrijven</button></section>
     ${logboek.length ? `<details class="kaart"><summary>Punten van de laatste dagen</summary>${logboek.map((d) => `<h3>${esc(dagNaam(d))}<b>${pt(puntenOp(k, d))}</b></h3><ul class="log">${k.regels.filter((r) => r.datum === d && r.punten).map((r) => `<li><span>${esc(uitslagNaam(r))}</span><b>${pt(r.punten)}</b></li>`).join('')}</ul>`).join('')}</details>` : ''}`;
 }
 
@@ -182,24 +226,25 @@ function rondjeScherm(k) {
   }
 }
 async function rondjeKlaar() {
-  const r = rondje, oud = kind(r.id).stand, wasKlaar = D.samen.klaar;
+  const r = rondje, oud = kind(r.id).stand, reeksen = kind(r.id).reeksen, wasKlaar = D.samen.klaar;
   const met = (a) => [...r.vragen, ...r.extra].filter((t) => r.antw[t.id] === a).map((t) => t.id), klaar = r.deel === 'avond' && !met('later').length;
   return doe(async () => {
     if (klaar || met('ja').length || met('nee').length) await api.rpc('kg_rondje', { p_kind: r.id, p_datum: r.dag, p_gedaan: met('ja'), p_niet: met('nee'), p_klaar: klaar });
     r.uitslag = { oud, later: r.vragen.filter((t) => r.antw[t.id] === 'later') };
     await laad();
     r.uitslag.samen = D.samen.klaar && !wasKlaar;
+    r.uitslag.stickers = nieuweStickers(reeksen, kind(r.id).reeksen).map((s) => ({ ...s, taak: kind(r.id).taken.find((t) => t.id === s.taak) })).filter((s) => s.taak);
   });
 }
 function uitslagScherm(k) {
-  const { oud, later } = rondje.uitslag, s = k.stand, som = puntenOp(k, rondje.dag), ochtend = rondje.deel === 'ochtend';
+  const { oud, later, stickers = [] } = rondje.uitslag, s = k.stand, som = puntenOp(k, rondje.dag), ochtend = rondje.deel === 'ochtend';
   const mis = k.regels.filter((x) => x.datum === rondje.dag && x.uitkomst === 'nee' && x.soort === 'taak').length;
   const kop = s.level > 80 && oud.level <= 80 ? 'Alle 80 levels gehaald!' : s.level > oud.level ? `Level ${s.level} gehaald!` : s.level < oud.level ? `Terug naar level ${s.level}` : later.length ? (ochtend && som > 0 ? 'Goed begin!' : 'Bijna klaar') : som > 0 ? (ochtend ? 'Goed begin van de dag!' : 'Goed gedaan!') : 'Morgen weer een kans';
-  scherm.innerHTML = `<section class="vraag uitslag ${k.wereld}">${poppetje(k, som > 0 ? 'data-blij' : '')}<h1 tabindex="-1">${kop}</h1><p class="som">${pt(som)}</p><p>punten ${rondje.dag === D.v ? 'vandaag' : 'gisteren'}</p>${balk(s)}${k.kiezen ? `<p><b>${esc(k.naam)} mag iets nieuws kiezen!</b></p>` : ''}${rondje.uitslag.samen ? `<p><b>Samen het weekdoel gehaald!</b></p><button class="ja" data-doe="feest">Naar het feest</button>` : ''}
+  scherm.innerHTML = `<section class="vraag uitslag ${k.wereld}">${poppetje(k, som > 0 ? 'data-blij' : '')}<h1 tabindex="-1">${kop}</h1><p class="som">${pt(som)}</p><p>punten ${rondje.dag === D.v ? 'vandaag' : 'gisteren'}</p>${balk(s)}${k.kiezen ? `<p><b>${esc(k.naam)} mag iets nieuws kiezen!</b></p>` : ''}${stickers.length ? `<div class="stickers">${stickers.map((s) => `<p>${sticker(s.taak, s.n)}<span><b>Nieuwe sticker!</b> ${s.n} dagen op rij: ${esc(s.taak.naam)}</span></p>`).join('')}</div>` : ''}${rondje.uitslag.samen ? `<p><b>Samen het weekdoel gehaald!</b></p><button class="ja" data-doe="feest">Naar het feest</button>` : ''}
     ${later.length ? `<p><b>Komt nog:</b> ${later.map((t) => esc(t.naam)).join('; ')}.</p><p class="klein">${ochtend ? 'Dat vraagt het avondrondje nog een keer.' : 'Doe daarna het avondrondje nog een keer. Vergeten? Dan kan het morgen ook nog.'}</p>` : ''}
     ${mis && !ochtend ? `<p class="klein">${mis === 1 ? 'Eén taak is' : mis + ' taken zijn'} niet gedaan. ${rondje.dag === D.v ? 'Morgen' : 'Vandaag'} kan ${esc(k.naam)} dat nog goedmaken.</p>` : ''}
     ${speelKnop(k)}<a class="knop ja" href="#/">Klaar</a></section>`;
-  if (vanzelf() && !rondje.uitslag.getoond) zeg(kop, k.kiezen ? `${k.naam} mag iets nieuws kiezen!` : '');
+  if (vanzelf() && !rondje.uitslag.getoond) zeg(kop, k.kiezen ? `${k.naam} mag iets nieuws kiezen!` : '', ...stickers.map((s) => `Nieuwe sticker! ${s.n} dagen op rij: ${s.taak.naam}`));
   const i = scherm.querySelector('.voortgang i');
   if (!rondje.uitslag.getoond && !rustig.matches && i) {
     const naar = i.style.width;
@@ -285,11 +330,11 @@ function ouders() {
     <label class="schakel"><input type="checkbox" data-doe="pauze" data-kind="${k.id}" ${k.pauze ? 'checked' : ''}><span><b>Pauze</b><small>Bij ziekte, vakantie of logeren. Er gaan geen punten af. Zet hem uit op de dag dat alles weer meetelt.</small></span></label>
     <label class="veld">Wereld<select data-doe="wereld" data-kind="${k.id}">${Object.entries(WERELD).map(([w, n]) => `<option value="${w}" ${w === k.wereld ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
     <h3>Taken</h3><ul class="log beheer">${k.taken.filter((t) => t.actief).map((t) => `<li><button data-doe="taak" data-kind="${k.id}" data-taak="${t.id}">${plaatje(t)}<span>${esc(t.naam)}<small>${SOORT[t.soort]}${t.soort === 'week' ? ', uiterlijk ' + WEEKDAGEN[t.uiterlijk] : ''}${t.ochtend ? ', ochtendrondje' : ''}</small></span><b>+${t.plus}${t.soort === 'bonus' ? '' : ' / −' + t.min}</b></button></li>`).join('')}</ul>
-    <button data-doe="taak" data-kind="${k.id}">Taak toevoegen</button></section>`).join('')}
+    <div class="twee"><button data-doe="taak" data-kind="${k.id}">Taak toevoegen</button>${ideeenVoor(k.taken, 99).length ? `<button data-doe="ideeen" data-kind="${k.id}">Ideeën</button>` : ''}</div></section>`).join('')}
     <section class="kaart"><h2>Zo werken de punten</h2><ul class="uitleg">
       <li>Minpunten komen er alleen bij als jullie het avondrondje invullen. Vergeten? Dan kan het de volgende dag nog.</li>
       <li>Het ochtendrondje geeft alleen pluspunten. Wat dan nog niet gedaan is, vraagt het avondrondje nog een keer.</li><li>Bij ‘Komt nog’ blijft een taak open. Vul hem later die avond in, of de volgende dag.</li>
-      <li>Een gemiste taak is de volgende dag goed te maken.</li><li>Een kind zakt hoogstens één level per week.</li><li>Level 5, 10, 15 enzovoort raak je niet meer kwijt.</li><li>Elke gedane taak is een oefenbeurt in het spel, hoogstens 10 gespaard. Per 50 punten mag een kind iets kiezen, vanaf level 11 per 100 punten. Vanaf level 21 zijn dat drie keuzes per level.</li><li>Samen deze week: halen de kinderen samen drie kwart van alle klusjes, dan is er een feest in het spel. Tafel dekken en afruimen tellen extra mee. Dagen op pauze tellen niet mee.</li><li>Een ongelukje in de broek kost nooit punten.</li></ul></section>
+      <li>Een gemiste taak is de volgende dag goed te maken.</li><li>Een kind zakt hoogstens één level per week.</li><li>Level 5, 10, 15 enzovoort raak je niet meer kwijt.</li><li>Elke gedane taak is een oefenbeurt in het spel, hoogstens 10 gespaard. Per 50 punten mag een kind iets kiezen, vanaf level 11 per 100 punten. Vanaf level 21 zijn dat drie keuzes per level.</li><li>Samen deze week: halen de kinderen samen drie kwart van alle klusjes, dan is er een feest in het spel. Tafel dekken en afruimen tellen extra mee. Dagen op pauze tellen niet mee.</li><li>Reeksen: bij 7, 14, 30 en meer dagen achter elkaar komt er een sticker in het album. Een dag gemist kost niets extra: de reeks begint gewoon opnieuw. Goedgemaakt, pauze en niet ingevuld breken de reeks niet.</li><li>Een ongelukje in de broek kost nooit punten.</li></ul></section>
     <button data-doe="uitloggen">Uitloggen</button>`;
 }
 const TIJDEN = ['17:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30', '21:00'];
@@ -329,19 +374,19 @@ function weekScherm() {
     ${D.kids.filter((k) => k.mee).map(deel).join('')}
     <p class="klein">✓ gedaan, ✕ niet gedaan, ↺ de volgende dag goedgemaakt. Leeg is niet ingevuld.</p>`;
 }
-function taakVel(k, t) {
-  const n = t || { naam: '', soort: 'dag', plus: 10, min: 5, uiterlijk: 7, uitleg: '', ochtend: false };
-  vel.innerHTML = `<form data-form="taak" data-kind="${k.id}" data-taak="${t ? t.id : ''}"><h2 id="velKop">${t ? 'Taak wijzigen' : 'Nieuwe taak'} voor ${esc(k.naam)}</h2>
+function taakVel(k, t, idee, stap) {
+  const n = t || idee || { naam: '', soort: 'dag', plus: 10, min: 5, uiterlijk: 7, uitleg: '', ochtend: false };
+  vel.innerHTML = `<form data-form="taak" data-kind="${k.id}" data-taak="${t ? t.id : ''}" data-stap="${stap || ''}"><h2 id="velKop">${t ? 'Taak wijzigen' : 'Nieuwe taak'} voor ${esc(k.naam)}</h2>
     <label class="veld">Naam<input name="naam" maxlength="60" required value="${esc(n.naam)}"></label>
     <fieldset class="beelden"><legend>Plaatje</legend><label><input type="radio" name="plaatje" value="" ${n.plaatje ? '' : 'checked'}><span id="vanzelf">${teken(raad(n.naam))}</span><small>Vanzelf</small></label>${KEUZES.map((p) => `<label><input type="radio" name="plaatje" value="${p.id}" ${p.id === n.plaatje ? 'checked' : ''}><span>${teken(p.id)}</span><small>${p.naam}</small></label>`).join('')}</fieldset>
     <label class="veld">Soort<select name="soort">${Object.entries(SOORT).map(([w, s]) => `<option value="${w}" ${w === n.soort ? 'selected' : ''}>${s}</option>`).join('')}</select></label>
-    <label class="veld" data-bij="week">Uiterlijk op<select name="uiterlijk">${WEEKDAGEN.slice(1).map((d, i) => `<option value="${i + 1}" ${i + 1 === n.uiterlijk ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
+    <label class="veld" data-bij="week">Uiterlijk op<select name="uiterlijk">${WEEKDAGEN.slice(1).map((d, i) => `<option value="${i + 1}" ${i + 1 === (n.uiterlijk || 7) ? 'selected' : ''}>${d}</option>`).join('')}</select></label>
     <div class="twee"><label class="veld">Gedaan<input name="plus" type="number" min="0" max="100" required value="${n.plus}"></label><label class="veld" data-bij="dag week">Niet gedaan, eraf<input name="min" type="number" min="0" max="100" required value="${n.min}"></label></div>
     <label class="veld">Uitleg, elke regel is een stap<textarea name="uitleg" maxlength="400" rows="4">${esc(n.uitleg)}</textarea></label>
     <label class="schakel"><input type="checkbox" name="ochtend" ${n.ochtend ? 'checked' : ''}><span><b>In het ochtendrondje</b><small>Voor taken die 's ochtends al klaar kunnen zijn.</small></span></label>
     <p class="klein">Punten die al verdiend zijn, veranderen niet.</p><p class="fout" role="alert"></p>
     <button class="groot">Opslaan</button><div class="twee"><button type="button" data-doe="sluit">Annuleren</button>${t ? `<button type="button" class="min" data-doe="taakweg" data-taak="${t.id}">Taak stoppen</button>` : ''}</div></form>`;
-  velSoort(); vel.showModal();
+  velSoort(); if (!vel.open) vel.showModal(); vel.scrollTop = 0;
 }
 function velSoort() {
   const s = vel.querySelector('[name=soort]').value;
@@ -381,7 +426,7 @@ async function ververs() {
 const zetMelding = (werk, klaar) => doe(async () => { try { await werk(); } finally { melding = await meldStand(); } }, klaar);
 // Vanzelf bijwerken. Niet terwijl iemand iets invult of het avondrondje doet.
 const invoer = () => scherm.querySelector('form, .cijfers'); // rekensom of pincode blijft staan
-const stoort = () => bezig || !D || !api.ingelogd() || vel.open || (rondje && !rondje.uitslag) || document.activeElement.matches('select');
+const stoort = () => bezig || !D || !api.ingelogd() || vel.open || document.getElementById('race') || (rondje && !rondje.uitslag) || document.activeElement.matches('select');
 async function kijk() {
   if (stoort()) return;
   const n = keer;
@@ -431,7 +476,7 @@ function beeld(t) {
 if (document.fonts) document.fonts.ready.then(() => tekenPoppen());
 
 /* ---- bediening ---- */
-const OUDERWERK = ['begin', 'zet', 'herstel', 'luister', 'weg']; // hiervoor is de pincode nodig
+const OUDERWERK = ['begin', 'zet', 'herstel', 'luister', 'weg', 'brief', 'groeija', 'groeinee']; // hiervoor is de pincode nodig
 const DOEN = {
   opnieuw: () => ververs(),
   begin: (e) => doe(() => api.rpc('kg_begin', { p_kind: e.kind, p_wereld: e.wereld })),
@@ -459,6 +504,14 @@ const DOEN = {
   speel: (e) => { ouder = false; code = null; bewaar('speelstand', e.kind); location.href = 'spel.html'; },
   feest: () => feest(D.kids.filter((k) => k.mee), D.samen.feest),
   week: (e) => { vorigeWeek = !!e.vorige; toon(); },
+  race: (e) => { if (vel.open) vel.close(); beginRace(kind(e.kind)); },
+  brief: (e) => briefVel(kind(e.kind)),
+  briefweg: async (e) => { if (await doe(() => api.verwijder('kg_briefjes', 'id=eq.' + e.id), 'Het briefje is weggehaald.')) vel.close(); },
+  van: (e, el) => { vel.querySelector('[name=van]').value = el.textContent; },
+  idee: (e) => { welkIdee[e.kind] = (welkIdee[e.kind] || 0) + 1; toon(); },
+  ideeen: (e) => ideeenVel(kind(e.kind)),
+  groeija: (e) => { const k = kind(e.kind); taakVel(k, null, ideeenVoor(k.taken, 99).find((x) => x.naam === e.naam), e.stap); },
+  groeinee: (e) => doe(() => api.voegToe('kg_groei', { kind_id: e.kind, stap: Number(e.stap), antwoord: 'nee' }, 'merge-duplicates'), 'Goed. Over een half jaar komt er een nieuw idee.'),
   meldnee: () => { bewaar('meldvraag', 1); toon(); meld('Aanzetten kan later nog bij Ouders.'); },
   meldja: () => zetMelding(() => meldAan('19:00'), 'De avondmelding staat aan.'),
   uitloggen: async () => { try { await meldAf(); } catch (e) { /* uitloggen gaat voor */ } melding = null; await api.uitloggen(); D = null; ouder = false; code = null; pin = null; bewaar('pin', null); location.hash = '#/'; toon(); }
@@ -468,7 +521,7 @@ document.addEventListener('click', (ev) => {
   if (toets) return cijfer(toets.dataset.cijfer);
   const el = ev.target.closest('button[data-doe]');
   if (!el || bezig) return;
-  const werk = () => DOEN[el.dataset.doe](el.dataset);
+  const werk = () => DOEN[el.dataset.doe](el.dataset, el);
   if (OUDERWERK.includes(el.dataset.doe) && !mag()) vraagPin(werk); else werk();
 });
 document.addEventListener('keydown', (ev) => {
@@ -501,8 +554,16 @@ document.addEventListener('submit', async (ev) => {
     const k = kind(f.dataset.kind);
     const rij = { naam: v.naam.trim(), soort: v.soort, uiterlijk: Number(v.uiterlijk), plus: Number(v.plus), min: v.soort === 'bonus' ? 0 : Number(v.min), plaatje: v.plaatje || null, uitleg: v.uitleg.trim() || null, ochtend: !!v.ochtend };
     if (!rij.naam) return zeg('Vul een naam in.');
-    const id = f.dataset.taak;
-    if (await doe(() => (id ? api.wijzig('kg_taken', 'id=eq.' + id, rij) : api.voegToe('kg_taken', { ...rij, kind_id: k.id, volgorde: Math.max(0, ...k.taken.map((t) => t.volgorde)) + 1 })), 'Opgeslagen.')) vel.close();
+    const id = f.dataset.taak, stap = Number(f.dataset.stap);
+    if (await doe(async () => {
+      if (id) return api.wijzig('kg_taken', 'id=eq.' + id, rij);
+      await api.voegToe('kg_taken', { ...rij, kind_id: k.id, volgorde: Math.max(0, ...k.taken.map((t) => t.volgorde)) + 1 });
+      if (stap) await api.voegToe('kg_groei', { kind_id: k.id, stap, antwoord: 'ja' }, 'merge-duplicates');
+    }, 'Opgeslagen.')) vel.close();
+  } else if (f.dataset.form === 'brief') {
+    const tekst = v.tekst.trim(), van = v.van.trim(), k = kind(f.dataset.kind);
+    if (!tekst || !van) return zeg(tekst ? 'Vul in van wie het briefje is.' : 'Schrijf eerst iets op.');
+    if (await doe(() => api.voegToe('kg_briefjes', { kind_id: k.id, tekst, van }), `Bezorgd! ${k.naam} vindt het briefje ${briefPlek(k)}.`)) { bewaar('van', van); vel.close(); }
   }
 });
 document.addEventListener('input', (ev) => { if (ev.target.name === 'naam') vel.querySelector('#vanzelf').innerHTML = teken(raad(ev.target.value)); });

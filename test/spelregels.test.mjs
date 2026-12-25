@@ -1,7 +1,9 @@
 // Draaien: node --test test/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CATALOGUS, SLOTNAAM, puntenVoor, strafserie, tussenstand, opties, teKiezen, vlekken, opSlot, juryCijfers, showMedaille, wedstrijd, sprongCijfers, strafStand } from '../js/spelregels.js';
+import { CATALOGUS, SLOTNAAM, puntenVoor, strafserie, tussenstand, opties, teKiezen, vlekken, opSlot, juryCijfers, showMedaille, wedstrijd, sprongCijfers, strafStand, samenCijfers, tikWaarde, vangMedaille } from '../js/spelregels.js';
+import { voeten } from '../js/figuur.js';
+import { vangHouding, zwaai, GROND, SCHAAL, BAL } from '../js/samenwerk.js';
 import { stand } from '../js/regels.js';
 import { momenten, bekerTitel } from '../js/album.js';
 
@@ -100,4 +102,28 @@ test('album: nieuwste eerst, en een beker staat er maar één keer in', () => {
   const l = momenten(k, ['2026-12-07', '2027-01-11'], shows, [{ id: 'f1', titel: bekerTitel('Eerste show', 2), gemaakt_op: '2027-02-02T18:00:00Z' }]);
   assert.deepEqual(l.map((x) => x.soort), ['foto', 'level', 'feest', 'begin', 'beker'], 'de beker zonder datum staat achteraan');
   assert.equal(l.find((x) => x.soort === 'feest').nr, 2, 'het feest van voor de start telt niet mee');
+});
+test('album: briefjes en stickers staan er met de goede dag in', () => {
+  const k = { begonnen: '2027-01-04', oefeningen: {}, stand: { gehaald: [] }, taken: [{ id: 't', naam: 'Tanden poetsen, avond' }], reeksen: [{ taak: 't', nu: 8, stickers: [{ n: 7, datum: '2027-01-10', keer: 2 }] }, { taak: 'weg', nu: 0, stickers: [{ n: 7, datum: '2027-01-10', keer: 1 }] }] };
+  const l = momenten(k, [], [], [], [{ id: 'b', van: 'Papa', tekst: 'Goed gedaan', gemaakt_op: '2027-01-11T23:30:00Z' }]);
+  assert.deepEqual(l.map((x) => [x.soort, x.titel, x.datum]), [['brief', 'Briefje van Papa', '2027-01-12'], ['sticker', '7 dagen op rij: Tanden poetsen, avond', '2027-01-10'], ['begin', 'De eerste dag', '2027-01-04']]);
+});
+test('samenwerken: één cijfer voor allebei, en gelijk springen telt het zwaarst', () => {
+  assert.deepEqual([0, 0.05, -0.1, 0.2, -0.4].map((x) => tikWaarde(x)), [3, 3, 2, 1, 0]);
+  assert.equal(tikWaarde(0.12, 1.5), 3);
+  const vijf = (a, b, gelijk) => samenCijfers(Array.from({ length: 5 }, () => ({ a, b, gelijk })));
+  assert.deepEqual([vijf(3, 3, 3), vijf(0, 0, 0)], [[10, 10, 10], [6, 6, 6]]);
+  const som = (l) => l.reduce((a, b) => a + b, 0);
+  assert.ok(som(vijf(2, 2, 3)) > som(vijf(3, 3, 0)), 'samen gaat voor precies');
+  assert.equal(som(vijf(3, 1, 2)), som(vijf(1, 3, 2)), 'het maakt niet uit wie er mist');
+  assert.deepEqual([0, 19, 20, 39, 40, 60].map(vangMedaille), [1, 1, 2, 2, 3, 3]);
+});
+test('overgooien: de handen houden de bal vast en de voeten staan op het gras', () => {
+  const hand = (sx, boven, elleboog) => [sx + 21 * Math.sin(boven) + 21 * Math.sin(boven + elleboog), -38 + 21 * Math.cos(boven) + 21 * Math.cos(boven + elleboog)], r = BAL / (0.68 * SCHAAL);
+  for (let u = 0; u <= 1.0001; u += 0.05) {
+    const [x, y, zak] = zwaai(u), h = vangHouding([x, y], 0, zak), afstand = [hand(13, h.a[0], h.a[1]), hand(-13, h.a[2], h.a[3])].map(([a, b]) => Math.hypot(a - x, b - y));
+    assert.ok(Math.min(...afstand) < r * 1.25, `op ${u.toFixed(2)} raakt een hand de bal (${afstand.map(Math.round)}, straal ${r.toFixed(1)})`);
+    assert.ok(Math.abs(Math.max(...voeten(h.b).map((p) => p[1])) * 0.68 * SCHAAL + h.heup - GROND) < 0.01, 'voeten op het gras');
+  }
+  const [a, b] = [zwaai(0.97), zwaai(1)]; assert.ok(b[1] < a[1], 'bij het loslaten gaat de bal omhoog');
 });

@@ -4,12 +4,12 @@
 // Opent spel.html of index.html met de nepdatabase. Bijvoorbeeld: proef.html?p=spel.html&w=paleis&punten=700&n=10&vlek=3
 (async () => {
   if (location.hostname !== 'localhost') return;
-  await Promise.all('spel.css js/spel.js js/figuur.js js/lijf.js js/turn3.js js/voetbal3.js js/shows.js js/kamers2.js js/kamers3.js js/kamers4.js js/kamers5.js js/teken.js js/maken.js js/spelregels.js js/gegevens.js js/app.js js/api.js js/regels.js js/plaatjes.js js/melding.js js/feest.js js/stem.js js/versie.js js/samen.js js/album.js js/datum.js js/hulp.js sw.js styles.css test/speler.js test/bot.js js/catalogus3.js'.split(' ').map((f) => window.echt('../' + f, { cache: 'reload' }).catch(() => 0))); // altijd de nieuwste bestanden
+  await Promise.all('spel.css js/spel.js js/figuur.js js/lijf.js js/turn3.js js/voetbal3.js js/shows.js js/kamers2.js js/kamers3.js js/kamers4.js js/kamers5.js js/teken.js js/maken.js js/spelregels.js js/gegevens.js js/app.js js/api.js js/regels.js js/plaatjes.js js/melding.js js/feest.js js/stem.js js/versie.js js/samen.js js/samenwerk.js js/album.js js/datum.js js/hulp.js js/groei.js js/race.js sw.js styles.css test/speler.js test/bot.js js/catalogus3.js'.split(' ').map((f) => window.echt('../' + f, { cache: 'reload' }).catch(() => 0))); // altijd de nieuwste bestanden
   const q = new URLSearchParams(location.search), w = q.get('w') || 'paleis', N = NEP, tekst = await (await window.echt('../' + (q.get('p') || 'spel.html'))).text();
   const { CATALOGUS } = await import('../js/spelregels.js');
   if (q.get('uur')) { const D = Intl.DateTimeFormat; Intl.DateTimeFormat = function (l, o) { return o && o.hour ? { format: () => q.get('uur') } : new D(l, o); }; } // tijd van de dag naspelen
   if (q.get('pin')) N.pin = q.get('pin');
-  for (const s of ['pin', 'pinvraag', 'pinouders', 'meldvraag', 'speelstand', 'stil', 'voorlezen']) localStorage.removeItem('klusjesgame.' + s);
+  for (const s of ['pin', 'pinvraag', 'pinouders', 'meldvraag', 'speelstand', 'stil', 'voorlezen', 'van', 'samenkant']) localStorage.removeItem('klusjesgame.' + s);
   N.rpc.kg_begin({ p_kind: 'k1', p_wereld: w }); N.kg_kinderen[0].begonnen = N.plus(N.V, -30);
   N.regel({ kind_id: 'k1', datum: N.plus(N.V, -10), soort: 'meteen', uitkomst: 'ja', punten: +(q.get('punten') || 0) });
   for (let i = 0; i < +(q.get('vlek') || 0); i++) N.regel({ kind_id: 'k1', datum: N.plus(N.V, -1), periode: 'x' + i, soort: 'taak', uitkomst: 'nee', punten: 0 });
@@ -18,6 +18,10 @@
     const [w2, p2, n2] = q.get('k2').split(','); N.rpc.kg_begin({ p_kind: 'k2', p_wereld: w2 }); N.kg_kinderen[1].begonnen = N.plus(N.V, -30);
     N.regel({ kind_id: 'k2', datum: N.plus(N.V, -10), soort: 'meteen', uitkomst: 'ja', punten: +p2 }); CATALOGUS[w2].slice(0, +n2 || 0).forEach((x, i) => N.kg_keuzes.push({ kind_id: 'k2', wereld: w2, nr: i + 1, ding: x.id }));
   }
+  // &begonnen=200: zoveel dagen geleden begonnen; &reeks=9: eerste dagtaak zoveel dagen achter elkaar gedaan; &brief=Tekst|Mama;Tekst|Papa
+  if (q.get('begonnen')) N.kg_kinderen.forEach((k) => { k.begonnen = N.plus(N.V, -q.get('begonnen')); });
+  if (q.get('reeks')) { const [n1, n2 = 3] = q.get('reeks').split(',').map(Number), l = N.kg_taken.filter((x) => x.kind_id === 'k1' && x.soort === 'dag'); [[l[0], n1], [l[1], n2]].forEach(([x, n]) => { for (let i = n; i; i--) N.regel({ kind_id: 'k1', datum: N.plus(N.V, -i), periode: N.plus(N.V, -i), taak_id: x.id, soort: 'taak', uitkomst: 'ja', punten: 0 }); }); }
+  (q.get('brief') || '').split(';').filter(Boolean).forEach((s, i) => { const [tekst, van = 'Mama'] = s.split('|'); N.kg_briefjes.push({ id: 'b' + i, kind_id: 'k1', tekst, van, gemaakt_op: new Date().toISOString(), gelezen_op: null }); });
   Object.assign(N.kg_spel[0], { beurten: +(q.get('b') || 8), inrichting: JSON.parse(q.get('inr') || '{}') });
   localStorage.setItem('klusjesgame.sessie', JSON.stringify({ token: 'nep', refresh: 'nep', tot: Date.now() + 36e5, id: 'u', mail: 'x' }));
   if ((q.get('p') || 'spel.html') === 'spel.html') localStorage.setItem('klusjesgame.speelstand', '"k1"');

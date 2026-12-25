@@ -197,6 +197,11 @@ function figuur(c,x,y,s,o){
   c.restore();
 }
 
+/* hak en teen van beide voeten [x,y] vanaf de heupen, zonder schaal; b = beenhoeken zoals in houding.b */
+export function voeten(b){
+  const l=[];for(const[x0,h,k]of[[7,b[0],b[1]],[-7,b[2],b[3]]]){const r=h+k,ex=x0+35*sin(h)+35*sin(r),ey=35*cos(h)+35*cos(r);for(const[px,py]of[[-8,7],[15,7]])l.push([ex+px*cos(r)+py*sin(r),ey-px*sin(r)+py*cos(r)])}
+  return l;
+}
 /* wat een kind heeft aangetrokken; '' is waarmee het begint */
 const JURK={'':['#7a45e6','#b48cff'],'jurk-roze':['#e8336f','#ff9cc2'],'jurk-groen':['#0f9d8a','#7fe0cf'],'jurk-blauw':['#2277dd','#9fd0ff'],'jurk-goud':['#eda21b','#ffe08a'],'jurk-rood':['#d3273e','#ff9d9d'],'jurk-nacht':['#27337f','#8fa2f0'],'jurk-zilver':['#93a2c2','#e6edfa']};
 const SHIRT={'':K.shirt,'shirt-blauw':'#2277dd','shirt-rood':'#d92f3f','shirt-paars':'#7a45e6','shirt-groen':'#14806a','shirt-geel':'#f7c81e','shirt-wit':'#eef2fa','shirt-zwart':'#35304a'};

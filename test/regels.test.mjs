@@ -143,3 +143,49 @@ test('pauze verlaagt het weekdoel per dag, nooit in één klap', () => {
   assert.deepEqual(samenVan([a, p('2026-12-20')], ma, ma), { aantal: 36, doel: 33 }); // hele week weg
   assert.deepEqual(samenVan([a, p('2026-12-20', '2027-01-06')], ma, don), { aantal: 36, doel: 53 });
 });
+test('reeksen: nieuwe stickers tussen twee standen', async () => {
+  const { nieuweStickers, volgendeSticker, aantalStickers, MIJLPALEN } = await import('../js/regels.js');
+  const r = (taak, nu, ...stickers) => ({ taak, nu, stickers: stickers.map(([n, keer]) => ({ n, keer, datum: '2027-01-08' })) });
+  assert.deepEqual(nieuweStickers([r('a', 6)], [r('a', 7, [7, 1])]), [{ taak: 'a', n: 7 }]);
+  assert.deepEqual(nieuweStickers([], [r('a', 7, [7, 1]), r('b', 3)]), [{ taak: 'a', n: 7 }]);
+  assert.deepEqual(nieuweStickers([r('a', 6, [7, 1])], [r('a', 7, [7, 2])]), [{ taak: 'a', n: 7 }], 'na een gemiste dag opnieuw gehaald');
+  assert.deepEqual(nieuweStickers([r('a', 7, [7, 1])], [r('a', 8, [7, 1])]), []);
+  assert.deepEqual([0, 6, 7, 364, 500].map(volgendeSticker), [7, 7, 14, 365, null]);
+  assert.equal(aantalStickers([r('a', 1, [7, 2], [14, 1]), r('b', 0)]), 3);
+  assert.deepEqual([...MIJLPALEN].sort((a, b) => a - b), MIJLPALEN);
+});
+test('taken groeien mee: elk half jaar één voorstel, en nooit iets wat al op de lijst staat', async () => {
+  const { voorstel, stapVan, hoeLang, ideeenVoor, IDEEEN } = await import('../js/groei.js'), { KEUZES } = await import('../js/plaatjes.js');
+  const k = { mee: true, begonnen: '2026-12-25', taken: [{ naam: 'Kamer opruimen' }], groei: [] };
+  assert.equal(voorstel(k, '2027-06-24'), null);
+  assert.equal(voorstel(k, '2027-06-25').stap, 1);
+  assert.equal(voorstel({ ...k, groei: [1] }, '2027-08-01'), null, 'al beantwoord');
+  const jaar = voorstel({ ...k, groei: [1], taken: [{ naam: ' vaatwasser uitruimen' }] }, '2027-12-26');
+  assert.equal(jaar.stap, 2);
+  assert.ok(jaar.ideeen[0].vanaf === 2 && !jaar.ideeen.some((x) => x.naam === 'Vaatwasser uitruimen'));
+  assert.equal(jaar.ideeen.at(-1).vanaf, 1, 'oude ideeën blijven in de lijst');
+  assert.equal(voorstel({ ...k, taken: IDEEEN }, '2029-01-01'), null, 'op is op');
+  assert.equal(voorstel({ naam: 'x', mee: false, taken: [] }, '2029-01-01'), null);
+  assert.equal(stapVan('2026-12-25', '2026-12-01'), 0);
+  assert.deepEqual([1, 2, 3, 4, 5].map(hoeLang), ['een half jaar', '1 jaar', 'anderhalf jaar', '2 jaar', '2 en een half jaar']);
+  assert.equal(ideeenVoor([], 4).length, IDEEEN.length);
+  for (const x of IDEEEN) { // past in de database en bij de afgesproken punten
+    assert.ok(x.naam.length <= 60 && x.uitleg.length <= 400, x.naam);
+    assert.ok(KEUZES.some((p) => p.id === x.plaatje), x.plaatje);
+    assert.deepEqual([x.plus, x.min].join(), { bonus: '10,0', week: '20,10', dag: '5,2' }[x.soort], x.naam);
+  }
+});
+test('opruimrace: de voet op de grond glijdt niet weg en de andere voet blijft erboven', async () => {
+  globalThis.window ??= {}; globalThis.document ??= { addEventListener() {} }; globalThis.addEventListener ??= () => {};
+  const { pas, wegBij, PASLENGTE } = await import('../js/race.js');
+  assert.ok(PASLENGTE > 100 && PASLENGTE < 170, 'paslengte ' + PASLENGTE);
+  let glij = 0, terug = 0, laag = Infinity, hoog = 0, vorig = pas(0), vw = 0;
+  for (let i = 1; i <= 600; i++) {
+    const p = pas((i / 600) % 1), w = wegBij(i / 600);
+    if (p.laag === vorig.laag) glij = Math.max(glij, Math.abs(p.punten[p.laag][0] + w - vorig.punten[p.laag][0] - vw));
+    terug = Math.min(terug, w - vw); laag = Math.min(laag, p.diep); hoog = Math.max(hoog, p.diep);
+    vorig = p; vw = w;
+  }
+  assert.ok(glij < 0.12, 'glijdt ' + glij); assert.ok(terug > -0.01, 'nooit achteruit ' + terug); assert.ok(hoog - laag < 12, 'heupen gaan rustig op en neer: ' + (hoog - laag));
+  assert.ok(Math.abs(wegBij(3.5) - 3 * PASLENGTE - wegBij(0.5)) < 1e-9);
+});

@@ -5,7 +5,7 @@
   const plus = (s, n) => { const d = new Date(s + 'T12:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const wd = (s) => ((new Date(s + 'T12:00Z').getUTCDay() + 6) % 7) + 1, ma = (s) => plus(s, 1 - wd(s));
   let nr = 0; const id = () => 'id' + ++nr;
-  const DB = window.NEP = { V, plus, gp_personen: [{ id: 'k1', naam: 'Kind Een', volgorde: 1 }, { id: 'k2', naam: 'Kind Twee', volgorde: 2 }], kg_kinderen: [], kg_taken: [], kg_dagen: [], kg_regels: [], kg_spel: [], kg_keuzes: [], kg_oefeningen: [], kg_samen: [], kg_push: [], kg_pauzes: [], kg_fotos: [], pin: null, uit: false, log: [] };
+  const DB = window.NEP = { V, plus, gp_personen: [{ id: 'k1', naam: 'Kind Een', volgorde: 1 }, { id: 'k2', naam: 'Kind Twee', volgorde: 2 }], kg_kinderen: [], kg_taken: [], kg_dagen: [], kg_regels: [], kg_spel: [], kg_keuzes: [], kg_oefeningen: [], kg_samen: [], kg_push: [], kg_pauzes: [], kg_fotos: [], kg_briefjes: [], kg_groei: [], pin: null, uit: false, log: [] };
   const stop = (t) => { throw new Error(t); };
   const regel = (r) => DB.kg_regels.push({ id: id(), periode: null, taak_id: null, gemaakt_op: String(nr).padStart(6, '0'), ...r });
   DB.regel = regel;
@@ -36,6 +36,16 @@
     kg_oefening({ p_kind, p_oefening, p_gelukt, p_medaille }) { let o = DB.kg_oefeningen.find((x) => x.kind_id === p_kind && x.oefening === p_oefening); if (!o) DB.kg_oefeningen.push(o = { kind_id: p_kind, oefening: p_oefening, gelukt: 0, best: 0 }); o.gelukt += +p_gelukt; if (p_medaille > o.best) o.best_op = new Date().toISOString(); o.best = Math.max(o.best, p_medaille); },
     kg_kies({ p_kind, p_nr, p_ding }) { const l = DB.kg_keuzes.filter((x) => x.kind_id === p_kind); if (p_nr !== l.length + 1) stop('Er is al gekozen op de andere telefoon.'); if ((p_nr <= 30 ? p_nr * 50 : p_nr <= 60 ? 1500 + (p_nr - 30) * 100 : 4500 + Math.ceil(((p_nr - 60) * 500) / 3)) > DB.kg_regels.filter((x) => x.kind_id === p_kind && x.punten > 0).reduce((a, x) => a + x.punten, 0)) stop('Hiervoor zijn nog niet genoeg punten.'); DB.kg_keuzes.push({ kind_id: p_kind, wereld: DB.kg_kinderen.find((x) => x.kind_id === p_kind).wereld, nr: p_nr, ding: p_ding }); },
     kg_totalen() { const m = {}; for (const r of DB.kg_regels) { const s = r.kind_id + '|' + r.datum, q = m[s] ??= { plus: 0, min: 0 }; if (r.punten > 0) q.plus += r.punten; else q.min -= r.punten; } return Object.entries(m).map(([s, q]) => ({ kind: s.split('|')[0], datum: s.split('|')[1], punten: q.plus - q.min, ...q })); },
+    // zelfde regels als in de database: ja telt door, nee begint opnieuw, hersteld en niet ingevuld tellen niet mee
+    kg_reeksen() {
+      const uit = [];
+      for (const t of DB.kg_taken.filter((x) => x.soort === 'dag')) {
+        let nu = 0; const st = {}, l = DB.kg_regels.filter((r) => r.taak_id === t.id && r.soort === 'taak').sort((a, b) => (a.datum < b.datum ? -1 : 1));
+        for (const r of l) { if (r.uitkomst === 'nee') nu = 0; else if (r.uitkomst === 'ja') { nu++; if ([7, 14, 30, 60, 100, 200, 365, 500].includes(nu)) { st[nu] ??= { n: nu, datum: r.datum, keer: 0 }; st[nu].keer++; } } }
+        if (l.length) uit.push({ taak: t.id, kind: t.kind_id, nu, stickers: Object.values(st) });
+      }
+      return uit;
+    },
     kg_pin_stand() { return DB.pin !== null; },
     kg_pin_klopt({ p_pin }) { return DB.pin === null ? 'geen' : DB.pin === p_pin ? 'ja' : 'nee'; },
     kg_pin_zet({ p_nieuw, p_oud }) { if (DB.pin !== null && DB.pin !== p_oud && !DB.versIngelogd) return 'nee'; DB.pin = p_nieuw; return 'ja'; }
@@ -50,11 +60,13 @@
     const naam = pad.split('/').pop();
     if (pad.includes('/rpc/')) { try { return klaar(JSON.parse(JSON.stringify(RPC[naam](body) ?? null))); } catch (e) { return klaar({ message: e.message }, 400); } }
     const eq = [...url.searchParams].filter(([k, v]) => v.startsWith('eq.') && k !== 'soort').map(([k, v]) => [k, v.slice(3)]), past = (r) => eq.every(([k, v]) => r[k] === v);
+    if (m === 'POST' && naam === 'kg_groei') DB.kg_groei = DB.kg_groei.filter((x) => x.kind_id !== body.kind_id || x.stap !== body.stap);
     if (m === 'POST') { const r = { id: id(), actief: true, gemaakt_op: new Date().toISOString(), ...body }; DB[naam].push(r); return klaar([r]); }
     if (m === 'PATCH') { const l = DB[naam].filter(past);
       if (naam === 'kg_kinderen' && 'pauze' in body) for (const r of l) if (body.pauze !== r.pauze) { if (body.pauze) DB.kg_pauzes.push({ kind_id: r.kind_id, van: V, tot: null }); else { DB.kg_pauzes = DB.kg_pauzes.filter((x) => x.kind_id !== r.kind_id || x.tot || x.van < V); DB.kg_pauzes.forEach((x) => { if (x.kind_id === r.kind_id && !x.tot) x.tot = plus(V, -1); }); } } l.forEach((r) => Object.assign(r, body)); return klaar(l); }
     if (m === 'DELETE') { const l = DB[naam].filter(past); DB[naam] = DB[naam].filter((r) => !past(r)); return klaar(l); }
-    return klaar(naam === 'kg_fotos' ? DB[naam].filter(past) : DB[naam]);
+    const leeg = [...url.searchParams].filter(([, v]) => v === 'is.null' || v === 'not.is.null');
+    return klaar(naam === 'kg_fotos' || naam === 'kg_briefjes' ? DB[naam].filter((r) => past(r) && leeg.every(([k, v]) => (r[k] == null) === (v === 'is.null'))) : DB[naam]);
   };
   DB.rpc = RPC;
 })();

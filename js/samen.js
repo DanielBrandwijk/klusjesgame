@@ -1,4 +1,4 @@
-// Samen spelen op één telefoon: om de beurt strafschoppen schieten, of een turnwedstrijd.
+// Samen spelen op één telefoon: om de beurt strafschoppen schieten, of een turnwedstrijd. Samenwerken staat in samenwerk.js.
 // Beide spelen lenen het veld en de zaal van het gewone spel; hier staat alleen wat anders is.
 import { figuur, uiterlijk, pen, wisHouding, STIJL, K, rh } from './figuur.js';
 import { HOUDING, heupHoogte } from './lijf.js';
@@ -6,6 +6,8 @@ import { strafStand, sprongCijfers } from './spelregels.js';
 const { min, max, abs, sin, floor } = Math;
 
 export const SPELEN = [
+  { id: 'duoG', wereld: 'voetbal', samen: 1, naam: 'Samen overgooien', wat: 'Hoe vaak vangen jullie de bal samen?' },
+  { id: 'duoS', wereld: 'paleis', samen: 1, naam: 'Samen turnshow', wat: 'Spring tegelijk op twee trampolines.' },
   { id: 'duoV', wereld: 'voetbal', naam: 'Strafschoppen', wat: 'Ieder schiet 5 keer. De ander staat in het doel.' },
   { id: 'duoT', wereld: 'paleis', naam: 'Turnwedstrijd', wat: 'Ieder doet 3 sprongen. De jury geeft cijfers.' }
 ];
@@ -133,7 +135,7 @@ export function samenspel({ voetbal, turn, turner, PAK, SPRONGEN, straf, beker, 
   });
 
   return {
-    duoV, duoT,
+    duoV, duoT, turnpak,
     spelers(l) { wie = l; },
     // plaatje op de kaart in het menu
     kaart(c, w, h, l) {

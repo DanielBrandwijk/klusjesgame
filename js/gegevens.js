@@ -31,7 +31,7 @@ async function samenStand(kids, v, gehaald) {
 
 export async function haalAlles() {
   const v = vandaag(), vanaf = plus(v, -14);
-  const [personen, kinderen, taken, dagen, regels, totalen, spel, keuzes, oefeningen, samen, pauzes] = await Promise.all([
+  const [personen, kinderen, taken, dagen, regels, totalen, spel, keuzes, oefeningen, samen, pauzes, reeksen, briefjes, groei] = await Promise.all([
     api.haal('gp_personen', 'select=id,naam,volgorde&soort=eq.kind&actief=is.true&order=volgorde'),
     api.haal('kg_kinderen'),
     api.haal('kg_taken', 'select=*&order=volgorde'),
@@ -42,7 +42,10 @@ export async function haalAlles() {
     api.haal('kg_keuzes', 'select=*&order=nr'),
     api.haal('kg_oefeningen'),
     api.haal('kg_samen', 'select=week,aantal,doel&order=week'),
-    api.haal('kg_pauzes', 'select=kind_id,van,tot&order=van')
+    api.haal('kg_pauzes', 'select=kind_id,van,tot&order=van'),
+    api.rpc('kg_reeksen', {}),
+    api.haal('kg_briefjes', 'select=id,kind_id,van,tekst,gemaakt_op&gelezen_op=is.null&order=gemaakt_op'), // alleen wat nog dicht is
+    api.haal('kg_groei', 'select=kind_id,stap')
   ]);
   const kids = personen.map((p) => {
     const k = kinderen.find((x) => x.kind_id === p.id);
@@ -52,6 +55,9 @@ export async function haalAlles() {
       id: p.id, naam: p.naam, mee: !!k, ...(k || {}),
       taken: taken.filter((t) => t.kind_id === p.id),
       pauzes: pauzes.filter((x) => x.kind_id === p.id),
+      reeksen: reeksen.filter((x) => x.kind === p.id),
+      briefjes: briefjes.filter((x) => x.kind_id === p.id),
+      groei: groei.filter((x) => x.kind_id === p.id).map((x) => x.stap),
       klaar: new Set(dagen.filter((d) => d.kind_id === p.id).map((d) => d.datum)),
       regels: eigen, stand: st,
       beurten: sp.beurten || 0, inrichting: sp.inrichting || {}, gekozen,
