@@ -1,6 +1,8 @@
 // Spelregels van de werelden: wat er te kiezen is, wat open gaat en hoeveel stof er ligt. Zonder scherm, dus goed te testen.
 
-export const PER_KEUZE = 50; // punten per keuze in hoofdstuk 1
+// Punten die nodig zijn voor keuze nummer nr: per 50 in hoofdstuk 1 (30 keuzes), daarna per 100. Staat ook in kg_kies.
+export const puntenVoor = (nr) => Math.min(nr, 30) * 50 + Math.max(0, nr - 30) * 100;
+export const keuzesBij = (punten) => (punten < 1500 ? Math.floor(punten / 50) : 30 + Math.floor((punten - 1500) / 100));
 
 // slot = er kan er één tegelijk aan; 'ding' staat er gewoon bij; 'training' werkt altijd.
 // vanaf = level, na = pas nadat dat andere ding gekozen is.
@@ -35,7 +37,38 @@ export const CATALOGUS = {
     { id: 'behang-blauw', slot: 'behang', naam: 'Blauw behang', vanaf: 5 },
     { id: 'lamp', slot: 'ding', naam: 'Sterrenlamp', vanaf: 6 },
     { id: 'pak-goud', slot: 'pak', naam: 'Gouden turnpakje', vanaf: 7 },
-    { id: 'kroon-diamant', slot: 'kroon', naam: 'Diamanten kroon', vanaf: 8 }
+    { id: 'kroon-diamant', slot: 'kroon', naam: 'Diamanten kroon', vanaf: 8 },
+    /* hoofdstuk 2 */
+    { id: 'rozen', slot: 'ding', naam: 'Rozenstruik', vanaf: 11 },
+    { id: 'jurk-rood', slot: 'jurk', naam: 'Rode jurk', vanaf: 11 },
+    { id: 'fontein', slot: 'ding', naam: 'Een fontein', vanaf: 11 },
+    { id: 'haar-blond', slot: 'haar', naam: 'Blond haar', vanaf: 11 },
+    { id: 'pak-groen', slot: 'pak', naam: 'Groen turnpakje', vanaf: 11 },
+    { id: 'vlinders', slot: 'ding', naam: 'Vlinders', vanaf: 11 },
+    { id: 'zonnebloemen', slot: 'ding', naam: 'Zonnebloemen', vanaf: 11 },
+    { id: 'egel', slot: 'ding', naam: 'Een egel', vanaf: 11 },
+    { id: 'schommel', slot: 'ding', naam: 'Een schommel', vanaf: 12 },
+    { id: 'haar-rood', slot: 'haar', naam: 'Rood haar', vanaf: 12 },
+    { id: 'behang-koraal', slot: 'behang', naam: 'Koraal behang', vanaf: 12 },
+    { id: 'zaal-paars', slot: 'zaal', naam: 'Paarse turnzaal', vanaf: 12 },
+    { id: 'zadel-roze', slot: 'zadel', naam: 'Roze zadel', vanaf: 13 },
+    { id: 'manen-roze', slot: 'manen', naam: 'Roze manen', vanaf: 13 },
+    { id: 'veulen', slot: 'ding', naam: 'Een veulen', vanaf: 13 },
+    { id: 'zadel-blauw', slot: 'zadel', naam: 'Blauw zadel', vanaf: 13 },
+    { id: 'kroon-ster', slot: 'kroon', naam: 'Sterrenkroon', vanaf: 14 },
+    { id: 'vloer-roze', slot: 'vloer', naam: 'Roze tegels', vanaf: 14 },
+    { id: 'jurk-nacht', slot: 'jurk', naam: 'Nachtblauwe jurk', vanaf: 14 },
+    { id: 'wereldbol', slot: 'ding', naam: 'Een wereldbol', vanaf: 15 },
+    { id: 'planeten', slot: 'ding', naam: 'Planeten', vanaf: 15 },
+    { id: 'haar-zwart', slot: 'haar', naam: 'Zwart haar', vanaf: 15 },
+    { id: 'uil', slot: 'ding', naam: 'Een uil', vanaf: 15 },
+    { id: 'zadel-goud', slot: 'zadel', naam: 'Gouden zadel', vanaf: 16 },
+    { id: 'zaal-groen', slot: 'zaal', naam: 'Groene turnzaal', vanaf: 16 },
+    { id: 'kaptafel', slot: 'ding', naam: 'Kaptafel', vanaf: 17 },
+    { id: 'manen-regenboog', slot: 'manen', naam: 'Regenboogmanen', vanaf: 17 },
+    { id: 'pak-zilver', slot: 'pak', naam: 'Zilveren turnpakje', vanaf: 17 },
+    { id: 'jurk-zilver', slot: 'jurk', naam: 'Zilveren jurk', vanaf: 18 },
+    { id: 'kroon-robijn', slot: 'kroon', naam: 'Robijnen kroon', vanaf: 18 }
   ],
   voetbal: [
     { id: 'schoen-rood', slot: 'schoen', naam: 'Rode schoenen' },
@@ -67,10 +100,41 @@ export const CATALOGUS = {
     { id: 'shirt-groen', slot: 'shirt', naam: 'Groen shirt', vanaf: 6 },
     { id: 'schoen-goud', slot: 'schoen', naam: 'Gouden schoenen', vanaf: 7 },
     { id: 'bal-goud', slot: 'bal', naam: 'Gouden bal', vanaf: 8 },
-    { id: 'doel-goud', slot: 'ding', naam: 'Gouden doel', vanaf: 8 }
+    { id: 'doel-goud', slot: 'ding', naam: 'Gouden doel', vanaf: 8 },
+    /* hoofdstuk 2 */
+    { id: 'tactiek', slot: 'ding', naam: 'Tactiekbord', vanaf: 11 },
+    { id: 'juich-vlieg', slot: 'juich', naam: 'Juichen als vliegtuig', vanaf: 11 },
+    { id: 'broek-zwart', slot: 'broek', naam: 'Zwarte broek', vanaf: 11 },
+    { id: 'muziek', slot: 'ding', naam: 'Muziekbox', vanaf: 11 },
+    { id: 'trui-geel', slot: 'trui', naam: 'Gele keeperstrui', vanaf: 11 },
+    { id: 'nummer-9', slot: 'nummer', naam: 'Rugnummer 9', vanaf: 11 },
+    { id: 'schoen-wit', slot: 'schoen', naam: 'Witte schoenen', vanaf: 11 },
+    { id: 'bal-rood', slot: 'bal', naam: 'Rode bal', vanaf: 11 },
+    { id: 'mascotte', slot: 'ding', naam: 'Leeuw als mascotte', vanaf: 12 },
+    { id: 'schot-3', slot: 'training', naam: 'Keihard schieten', vanaf: 12, na: 'schot-2' },
+    { id: 'broek-blauw', slot: 'broek', naam: 'Blauwe broek', vanaf: 12 },
+    { id: 'shirt-geel', slot: 'shirt', naam: 'Geel shirt', vanaf: 12 },
+    { id: 'tafelvoetbal', slot: 'ding', naam: 'Tafelvoetbal', vanaf: 13 },
+    { id: 'juich-robot', slot: 'juich', naam: 'Juichen als robot', vanaf: 13 },
+    { id: 'popcorn', slot: 'ding', naam: 'Popcornkar', vanaf: 13 },
+    { id: 'trui-groen', slot: 'trui', naam: 'Groene keeperstrui', vanaf: 13 },
+    { id: 'tv', slot: 'ding', naam: 'Grote tv', vanaf: 14 },
+    { id: 'mik-2', slot: 'training', naam: 'Nog beter mikken', vanaf: 14, na: 'mik-1' },
+    { id: 'schoen-roze', slot: 'schoen', naam: 'Roze schoenen', vanaf: 14 },
+    { id: 'shirt-wit', slot: 'shirt', naam: 'Wit shirt', vanaf: 15 },
+    { id: 'juich-draai', slot: 'juich', naam: 'Rondje draaien', vanaf: 15 },
+    { id: 'bal-groen', slot: 'bal', naam: 'Groene bal', vanaf: 15 },
+    { id: 'controle-3', slot: 'training', naam: 'Topdribbelaar', vanaf: 15, na: 'controle-2' },
+    { id: 'broek-rood', slot: 'broek', naam: 'Rode broek', vanaf: 16 },
+    { id: 'trui-roze', slot: 'trui', naam: 'Roze keeperstrui', vanaf: 16 },
+    { id: 'beeld', slot: 'ding', naam: 'Gouden standbeeld', vanaf: 17 },
+    { id: 'teamfoto', slot: 'ding', naam: 'Foto van het team', vanaf: 17 },
+    { id: 'nummer-99', slot: 'nummer', naam: 'Rugnummer 99', vanaf: 17 },
+    { id: 'juich-golf', slot: 'juich', naam: 'Juichen met een golf', vanaf: 18 },
+    { id: 'shirt-zwart', slot: 'shirt', naam: 'Zwart shirt', vanaf: 18 }
   ]
 };
-export const SLOTNAAM = { behang: 'Behang', vloer: 'Vloer', jurk: 'Jurk', kroon: 'Kroon', pak: 'Turnpakje', zaal: 'Turnzaal', ding: 'Spullen', schoen: 'Schoenen', haar: 'Haar', shirt: 'Shirt', nummer: 'Rugnummer', bal: 'Bal', band: 'Haarband', arm: 'Aanvoerder', training: 'Training' };
+export const SLOTNAAM = { behang: 'Behang', vloer: 'Vloer', jurk: 'Jurk', kroon: 'Kroon', pak: 'Turnpakje', zaal: 'Turnzaal', ding: 'Spullen', schoen: 'Schoenen', haar: 'Haar', shirt: 'Shirt', nummer: 'Rugnummer', bal: 'Bal', band: 'Haarband', arm: 'Aanvoerder', broek: 'Broek', juich: 'Juichen', trui: 'Trui van de keeper', zadel: 'Zadel van de pony', manen: 'Manen van de pony', training: 'Training' };
 
 // Drie dingen om uit te kiezen. Wat niet gekozen is, komt later terug. Op beide telefoons hetzelfde.
 export function opties(wereld, gekozen, level) {
@@ -83,7 +147,7 @@ export function opties(wereld, gekozen, level) {
 }
 // top = hoogste puntenstand ooit, dus punten opnieuw verdienen geeft geen extra keuze.
 export function teKiezen(wereld, gekozen, stand) {
-  const over = Math.min(CATALOGUS[wereld].length, Math.floor(stand.top / PER_KEUZE)) - gekozen.length;
+  const over = Math.min(CATALOGUS[wereld].length, keuzesBij(stand.top)) - gekozen.length;
   return over > 0 && opties(wereld, gekozen, stand.level).length ? over : 0;
 }
 
@@ -100,7 +164,9 @@ export function opSlot(items, i, level, gelukt, nodig) {
   const x = items[i];
   if (x.hoofdstuk) return 'hoofdstuk ' + x.hoofdstuk;
   if ((x.vanaf || 1) > level) return 'vanaf level ' + x.vanaf;
-  if (i > 0 && !gelukt(items[i].id) && gelukt(items[i - 1].id) < nodig) return 'eerst ' + items[i - 1].naam.toLowerCase();
+  let v = i - 1; // een show of toernooi hoeft niet gewonnen te zijn om verder te mogen
+  while (v > 0 && items[v].show) v--;
+  if (i > 0 && !gelukt(x.id) && gelukt(items[v].id) < nodig) return 'eerst ' + items[v].naam.toLowerCase();
   return null;
 }
 
@@ -119,4 +185,15 @@ export function wedstrijd(gespeeld, voor, tegen) {
   if (gespeeld < 4) return 'verder';
   if (voor !== tegen) return voor > tegen ? 'winst' : 'verlies';
   return gespeeld === 4 ? 'extra' : 'verlies';
+}
+
+// Bekertoernooi: na een gelijkspel strafschoppen. Wie er als eerste 2 raak schiet wint, bij 2 keer mis is het verloren.
+export const strafserie = (serie) => (serie.filter(Boolean).length >= 2 ? 'winst' : serie.filter((x) => !x).length >= 2 ? 'verlies' : 'verder');
+
+// Regiokampioenschap: drie verzonnen turnsters turnen mee. eigen = gemiddeld cijfer per onderdeel dat al geweest is.
+const RIVALEN = [['Mila', 8.9], ['Jasmijn', 8.2], ['Fenna', 7.4]], WISSEL = [0.2, -0.3, 0.1, 0.3, -0.2, -0.1];
+export function tussenstand(naam, eigen) {
+  const gem = (l) => l.reduce((a, b) => a + b, 0) / l.length;
+  const rij = [{ naam, ik: true, cijfer: gem(eigen) }, ...RIVALEN.map(([n, sterk], k) => ({ naam: n, cijfer: gem(eigen.map((_, i) => sterk + WISSEL[(i + k * 2) % 6])) }))];
+  return rij.map((x) => ({ ...x, cijfer: Math.round(x.cijfer * 10) / 10 })).sort((a, b) => b.cijfer - a.cijfer || (b.ik ? 1 : 0) - (a.ik ? 1 : 0));
 }

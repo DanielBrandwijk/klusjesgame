@@ -185,7 +185,7 @@ function ouders() {
     <button data-doe="taak" data-kind="${k.id}">Taak toevoegen</button></section>`).join('')}
     <section class="kaart"><h2>Zo werken de punten</h2><ul class="uitleg">
       <li>Minpunten komen er alleen bij als jullie het avondrondje invullen. Vergeten? Dan kan het de volgende dag nog.</li>
-      <li>Een gemiste taak is de volgende dag goed te maken.</li><li>Een kind zakt hoogstens één level per week.</li><li>Level 5, 10, 15 enzovoort raak je niet meer kwijt.</li><li>Elke gedane taak is een oefenbeurt in het spel, hoogstens 10 gespaard. Per 50 punten mag een kind iets kiezen.</li><li>Een ongelukje in de broek kost nooit punten.</li></ul></section>
+      <li>Een gemiste taak is de volgende dag goed te maken.</li><li>Een kind zakt hoogstens één level per week.</li><li>Level 5, 10, 15 enzovoort raak je niet meer kwijt.</li><li>Elke gedane taak is een oefenbeurt in het spel, hoogstens 10 gespaard. Per 50 punten mag een kind iets kiezen, vanaf level 11 per 100 punten.</li><li>Een ongelukje in de broek kost nooit punten.</li></ul></section>
     <button data-doe="uitloggen">Uitloggen</button>`;
 }
 function taakVel(k, t) {

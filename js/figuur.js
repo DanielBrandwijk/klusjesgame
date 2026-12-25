@@ -81,7 +81,8 @@ function figuur(c,x,y,s,o){
   if(L.pak){P.v('M -15 -43 Q 0 -35 15 -43 C 12 -28 11 -18 16 -4 Q 8 9 0 9 Q -8 9 -16 -4 C -11 -18 -12 -28 -15 -43 Z',L.pak);P.b([[-12,-30],[0,-20],[12,-31]],3,K.goud,{plat:1});P.b([[-12,-23],[0,-13],[13,-24]],2,'#ffffff',{plat:1})}
   if(L.shirt){if(!L.lang)P.v('M -16 -8 L 16 -8 Q 20 8 19 19 Q 10 23 2 19 L 0 10 L -2 19 Q -10 23 -19 19 Q -20 8 -16 -8 Z',L.broek);
     P.v('M -17 -43 Q 0 -34 17 -43 L 16 -1 Q 0 5 -16 -1 Z',L.shirt);
-    if(L.nr){c.save();c.scale(o.kijk<0?-1:1,1);c.font='800 24px "Baloo 2",sans-serif';c.textAlign='center';c.fillStyle='#fff';c.fillText(L.nr,0,-11);c.restore()}}
+    if(L.strepen)for(const e of[-1,1])P.v(`M ${e*8} -39 L ${e*13} -41 L ${e*12} 1 L ${e*7} 2 Z`,donker(L.shirt,.3),{plat:1});
+    if(L.nr){c.save();c.scale(o.kijk<0?-1:1,1);c.font='800 24px "Baloo 2",sans-serif';c.textAlign='center';c.fillStyle=L.shirt===SHIRT['shirt-wit']||L.shirt===SHIRT['shirt-geel']?K.ink:'#fff';c.fillText(L.nr,0,-11);c.restore()}}
   if(o.rug){
     P.e(-22,-76,5,6.5,L.huid);P.e(22,-76,5,6.5,L.huid);P.v('M -24 -80 C -30 -112 30 -112 24 -80 C 24 -62 14 -53 0 -53 C -14 -53 -24 -62 -24 -80 Z',L.haar);
     if(L.krul)for(const q of[[-23,-74],[-25,-88],[-16,-100],[0,-106],[16,-100],[25,-88],[23,-74],[-10,-86],[10,-86],[0,-70],[-13,-62],[13,-62]])P.e(q[0],q[1],9,9,L.haar);
@@ -97,21 +98,27 @@ function figuur(c,x,y,s,o){
     if(L.band)P.b([[-25,-88],[1,-96],[27,-88]],6,L.band,{plat:1});
     if(L.kapsel==='staart')P.e(-17,-98,6,6,K.goud);
   }
-  if(L.kroon==='bloem'){for(const[i,q]of[[-19,-97],[-9,-103],[2,-105],[13,-103],[22,-97]].entries()){for(let k=0;k<5;k++)P.e(q[0]+cos(k*1.257)*4.4,q[1]+sin(k*1.257)*4.4,3.6,3.6,['#ff7eae','#ffffff','#b48cff'][i%3],{egaal:1});P.e(q[0],q[1],2.8,2.8,K.goud,{egaal:1})}}
-  else if(L.kroon){const dm=L.kroon==='diamant';P.v('M -17 -101 L -21 -124 L -10 -113 L 1 -129 L 11 -113 L 22 -123 L 18 -101 Q 0 -107 -17 -101 Z',dm?'#cfeeff':K.goud);P.e(1,-110,dm?4.6:3.6,dm?4.6:3.6,dm?'#2f9be8':K.rood,{egaal:1});if(dm)for(const q of[[-21,-124],[1,-129],[22,-123]])P.e(q[0],q[1],3.4,3.4,'#ffffff',{egaal:1})}
+  if(L.hoed==='tover'){P.v('M -21 -98 L 12 -152 L 24 -96 Q 0 -90 -21 -98 Z','#4b3bb0');P.ster(4,-116,7,K.goud,{plat:1});P.ster(12,-136,4.5,K.goud,{plat:1});P.e(1,-97,34,7,'#4b3bb0')}
+  else if(L.hoed==='piraat'){P.v('M -36 -94 Q -22 -128 1 -128 Q 24 -128 38 -94 Q 0 -108 -36 -94 Z','#2b2740');P.b([[-32,-97],[1,-106],[34,-97]],3,K.goud,{plat:1});P.e(1,-115,6,5.5,'#ffffff',{egaal:1});P.b([[-6,-108],[8,-108]],2.5,'#ffffff',{plat:1})}
+  else if(L.hoed==='kat')for(const e of[-1,1]){P.v(`M ${1+e*8} -103 L ${1+e*24} -122 L ${1+e*25} -92 Z`,K.kat);P.v(`M ${1+e*12} -103 L ${1+e*21} -114 L ${1+e*22} -97 Z`,'#ffd0b0',{plat:1})}
+  else if(L.hoed==='cowboy'){P.v('M -19 -98 L -16 -124 Q -8 -132 1 -122 Q 10 -132 18 -124 L 21 -98 Z','#a8683a');P.v('M -40 -104 Q -26 -90 1 -92 Q 28 -90 42 -104 Q 30 -84 1 -85 Q -28 -84 -40 -104 Z','#a8683a');P.b([[-18,-101],[1,-98],[20,-101]],4,K.rood,{plat:1})}
+  else if(L.kroon==='ster'){P.b([[-20,-100],[1,-105],[21,-100]],5,K.goud);P.ster(-16,-108,7,K.goud);P.ster(18,-108,7,K.goud);P.ster(1,-117,12,'#ffe27a')}
+  else if(L.kroon==='bloem'){for(const[i,q]of[[-19,-97],[-9,-103],[2,-105],[13,-103],[22,-97]].entries()){for(let k=0;k<5;k++)P.e(q[0]+cos(k*1.257)*4.4,q[1]+sin(k*1.257)*4.4,3.6,3.6,['#ff7eae','#ffffff','#b48cff'][i%3],{egaal:1});P.e(q[0],q[1],2.8,2.8,K.goud,{egaal:1})}}
+  else if(L.kroon){const dm=L.kroon==='diamant';P.v('M -17 -101 L -21 -124 L -10 -113 L 1 -129 L 11 -113 L 22 -123 L 18 -101 Q 0 -107 -17 -101 Z',dm?'#cfeeff':K.goud);P.e(1,-110,dm?4.6:3.6,dm?4.6:3.6,dm?'#2f9be8':K.rood,{egaal:1});if(L.kroon==='robijn')for(const q of[[-21,-124],[1,-129],[22,-123],[-11,-107],[12,-107]])P.e(q[0],q[1],4,4,'#e0203f',{egaal:1});if(dm)for(const q of[[-21,-124],[1,-129],[22,-123]])P.e(q[0],q[1],3.4,3.4,'#ffffff',{egaal:1})}
   arm(punt(13,-38,a[0],a[1],21),L.arm);
   c.restore();
 }
 
 /* wat een kind heeft aangetrokken; '' is waarmee het begint */
-const JURK={'':['#7a45e6','#b48cff'],'jurk-roze':['#e8336f','#ff9cc2'],'jurk-groen':['#0f9d8a','#7fe0cf'],'jurk-blauw':['#2277dd','#9fd0ff'],'jurk-goud':['#eda21b','#ffe08a']};
-const SHIRT={'':K.shirt,'shirt-blauw':'#2277dd','shirt-rood':'#d92f3f','shirt-paars':'#7a45e6','shirt-groen':'#14806a'};
-const SCHOEN={'':'#34204a','schoen-rood':'#e0333f','schoen-blauw':'#2f9be8','schoen-groen':'#7be04a','schoen-goud':K.goud};
+const JURK={'':['#7a45e6','#b48cff'],'jurk-roze':['#e8336f','#ff9cc2'],'jurk-groen':['#0f9d8a','#7fe0cf'],'jurk-blauw':['#2277dd','#9fd0ff'],'jurk-goud':['#eda21b','#ffe08a'],'jurk-rood':['#d3273e','#ff9d9d'],'jurk-nacht':['#27337f','#8fa2f0'],'jurk-zilver':['#93a2c2','#e6edfa']};
+const SHIRT={'':K.shirt,'shirt-blauw':'#2277dd','shirt-rood':'#d92f3f','shirt-paars':'#7a45e6','shirt-groen':'#14806a','shirt-geel':'#f7c81e','shirt-wit':'#eef2fa','shirt-zwart':'#35304a'};
+const SCHOEN={'':'#34204a','schoen-rood':'#e0333f','schoen-blauw':'#2f9be8','schoen-groen':'#7be04a','schoen-goud':K.goud,'schoen-wit':'#ffffff','schoen-roze':'#ff5d9b'};
+const LOK={'haar-blond':'#e2b04a','haar-rood':'#c4522a','haar-zwart':'#3a2a45'},BROEK={'broek-zwart':'#2b2740','broek-blauw':'#24508f','broek-rood':'#c22a3c'};
 export function uiterlijk(wereld,inr={}){
   const aan=s=>(inr.aan||{})[s]||'';
-  if(wereld==='paleis'){const j=JURK[aan('jurk')]||JURK[''];return{huid:K.huid,haar:'#80441f',kapsel:'lang',jurk:j[0],jurk2:j[1],schoen:K.goud,kroon:{'kroon-bloem':'bloem','kroon-diamant':'diamant'}[aan('kroon')]||'goud'}}
+  if(wereld==='paleis'){const j=JURK[aan('jurk')]||JURK[''];return{huid:K.huid,haar:LOK[aan('haar')]||'#80441f',kapsel:'lang',jurk:j[0],jurk2:j[1],schoen:K.goud,kroon:{'kroon-bloem':'bloem','kroon-diamant':'diamant','kroon-ster':'ster','kroon-robijn':'robijn'}[aan('kroon')]||'goud'}}
   const t=SHIRT[aan('shirt')]||K.shirt,h=aan('haar');
-  return{huid:K.huid,haar:h==='haar-blond'?'#e8b448':'#80441f',kapsel:'kort',krul:h==='haar-krul',kam:h==='haar-hanenkam',band:aan('band')?'#ffffff':0,arm:!!aan('arm'),shirt:t,kous:t,broek:'#ffffff',schoen:SCHOEN[aan('schoen')]||SCHOEN[''],nr:{'nummer-7':'7','nummer-11':'11'}[aan('nummer')]||'10'};
+  return{huid:K.huid,haar:h==='haar-blond'?'#e8b448':'#80441f',kapsel:'kort',krul:h==='haar-krul',kam:h==='haar-hanenkam',band:aan('band')?'#ffffff':0,arm:!!aan('arm'),shirt:t,kous:t,broek:BROEK[aan('broek')]||'#ffffff',schoen:SCHOEN[aan('schoen')]||SCHOEN[''],nr:(aan('nummer').match(/\d+/)||['10'])[0]};
 }
 const wisLagen=()=>{lagen={}},wisHouding=id=>{delete vorige[id]};
 export{klem,mix,K,licht,donker,rh,boog,pen,laag,wisLagen,wisHouding,figuur};
