@@ -1,5 +1,5 @@
 // Zorgt dat de app installeerbaar is en ook zonder internet opent.
-const CACHE = 'klusjesgame-v3';
+const CACHE = 'klusjesgame-v4';
 const BESTANDEN = [
   './', './index.html', './styles.css', './spel.html', './spel.css', './config.js', './manifest.webmanifest',
   './js/app.js', './js/api.js', './js/hulp.js', './js/datum.js', './js/regels.js', './js/figuur.js',
@@ -8,7 +8,7 @@ const BESTANDEN = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BESTANDEN)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BESTANDEN.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 // Alleen eigen oude versies opruimen: andere apps op hetzelfde adres hebben hun eigen opslag.
@@ -26,7 +26,8 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
   e.respondWith((async () => {
     const cache = await caches.open(CACHE);
-    const net = fetch(req).then((res) => { if (res.ok) cache.put(req, res.clone()); return res; });
+    // altijd navragen of er iets nieuws is, anders kunnen oude en nieuwe bestanden door elkaar lopen
+    const net = (req.mode === 'navigate' ? fetch(req) : fetch(req, { cache: 'no-cache' })).then((res) => { if (res.ok) cache.put(req, res.clone()); return res; });
     net.catch(() => { /* offline: hieronder opgevangen */ });
     try {
       const res = await Promise.race([net, new Promise((r) => setTimeout(r, 4000))]);

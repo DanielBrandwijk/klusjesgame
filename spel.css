@@ -43,7 +43,8 @@ h1{font-size:clamp(34px,8vw,50px);line-height:1.05;font-weight:800;margin:0 0 18
 #beurten{flex:1 1 180px;font-weight:700}
 .rij #nieuw{flex:1 0 100%;min-height:58px;font-size:21px;font-weight:800;background:var(--geel);box-shadow:0 4px 0 #c98a00;border-radius:29px}
 #kaarten{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),520px))}
-#keuze .dicht i{letter-spacing:0;font-size:15px}
+#keuze .dicht i{letter-spacing:0;font-size:15px;line-height:1.1;white-space:normal;text-align:right}
+#keuze i.woord{letter-spacing:0;font-weight:700}
 #ub{font-weight:700}
 #vel{width:min(100% - 20px,620px);max-height:calc(100dvh - 20px);padding:20px;color:inherit;border:6px solid #ffc533;border-radius:30px;overflow:auto}
 #vel::backdrop{background:#3b1d4a99}

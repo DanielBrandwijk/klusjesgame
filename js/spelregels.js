@@ -103,3 +103,20 @@ export function opSlot(items, i, level, gelukt, nodig) {
   if (i > 0 && !gelukt(items[i].id) && gelukt(items[i - 1].id) < nodig) return 'eerst ' + items[i - 1].naam.toLowerCase();
   return null;
 }
+
+// Turnshow: drie juryleden geven elk een cijfer voor een deel van de oefening. punten = 1, 2 of 3 per tik.
+export function juryCijfers(punten) {
+  const n = punten.length;
+  return [0, 1, 2].map((j) => {
+    const deel = punten.slice(Math.floor((j * n) / 3), Math.floor(((j + 1) * n) / 3));
+    return Math.round(4 + (2 * deel.reduce((a, b) => a + b, 0)) / deel.length);
+  });
+}
+export const showMedaille = (gemiddeld) => (gemiddeld >= 9 ? 3 : gemiddeld >= 7.5 ? 2 : 1);
+
+// Toernooi: 4 kansen per wedstrijd, bij gelijk een extra bal. gespeeld = aantal kansen dat voorbij is.
+export function wedstrijd(gespeeld, voor, tegen) {
+  if (gespeeld < 4) return 'verder';
+  if (voor !== tegen) return voor > tegen ? 'winst' : 'verlies';
+  return gespeeld === 4 ? 'extra' : 'verlies';
+}

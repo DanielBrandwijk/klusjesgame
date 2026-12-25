@@ -9,7 +9,9 @@ window.speelAlles = async (nrs) => {
     if (k.disabled) { log.push([k.innerText.replace(/\n/g, ' '), 'dicht', g('ku').textContent]); continue; }
     k.click(); await wacht(60);
     const T = __proef.S.turn, V = __proef.S.voetbal, S = kid().wereld === 'paleis' ? T : V, D = 1 / 60;
-    for (let i = 0; i < 6000 && g('uitslag').hidden; i++) {
+    for (let i = 0; i < 12000 && g('uitslag').hidden; i++) {
+      const door = document.querySelector('#onder button:not(#tikknop)');
+      if (door) { S.draw(cx, W, H); if (window.foto) window.foto(S); door.click(); continue; }
       if (S === T && T.truc.toestel) {
         const wacht = T.truc.id === 'balk' ? [0.8, 0.8, 1.25, 0.8, 1.05] : [1.5, 2.85, 4.08];
         if (T.fase === 'warm' && !T.raak && T.deel < wacht.length && T.t >= wacht[T.deel] - 0.01) T.down();

@@ -1,7 +1,7 @@
 // Draaien: node --test test/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CATALOGUS, opties, teKiezen, vlekken, opSlot } from '../js/spelregels.js';
+import { CATALOGUS, opties, teKiezen, vlekken, opSlot, juryCijfers, showMedaille, wedstrijd } from '../js/spelregels.js';
 import { stand } from '../js/regels.js';
 
 for (const w of ['paleis', 'voetbal']) {
@@ -38,4 +38,18 @@ test('oefeningen: level en vorige oefening', () => {
   assert.equal(opSlot(l, 1, 2, g({ a: 2 }), 3), 'eerst a');
   assert.equal(opSlot(l, 1, 2, g({ a: 3 }), 3), null);
   assert.equal(opSlot(l, 2, 80, g({ b: 9 }), 3), 'hoofdstuk 2');
+});
+test('turnshow: cijfers en medaille', () => {
+  assert.deepEqual(juryCijfers([3, 3, 3]), [10, 10, 10]);
+  assert.deepEqual(juryCijfers([3, 2, 1]), [10, 8, 6]);
+  assert.deepEqual(juryCijfers([3, 3, 1, 1, 1]), [10, 8, 6]); // balk: 5 tikken over 3 juryleden
+  assert.deepEqual([10, 9, 8.9, 7.5, 7.4, 6].map(showMedaille), [3, 3, 2, 2, 1, 1]);
+});
+test('toernooi: winst, verlies en de extra bal', () => {
+  assert.equal(wedstrijd(3, 3, 0), 'verder');
+  assert.equal(wedstrijd(4, 2, 1), 'winst');
+  assert.equal(wedstrijd(4, 0, 1), 'verlies');
+  assert.equal(wedstrijd(4, 1, 1), 'extra');
+  assert.equal(wedstrijd(5, 2, 1), 'winst');
+  assert.equal(wedstrijd(5, 1, 1), 'verlies');
 });
