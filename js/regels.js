@@ -16,16 +16,17 @@ export function levelVan(punten) {
 // - Een kind zakt per week hoogstens één level onder het level van maandag.
 // - Wie level 5, 10, 15 ... heeft gehaald, zakt daar niet meer onder.
 export function stand(dagen, vandaag) {
-  let score = 0, vast = 1, week = '', maandagLevel = 1;
+  let score = 0, top = 0, vast = 1, week = '', maandagLevel = 1;
   for (const d of [...dagen].sort((a, b) => (a.datum < b.datum ? -1 : 1))) {
     if (maandagVan(d.datum) !== week) { week = maandagVan(d.datum); maandagLevel = levelVan(score); }
     score = Math.max(start(maandagLevel - 1), start(vast), score + d.punten);
+    top = Math.max(top, score);
     vast = Math.max(vast, Math.floor(levelVan(score) / 5) * 5);
   }
   if (maandagVan(vandaag) !== week) maandagLevel = levelVan(score);
   const level = levelVan(score);
   return {
-    score, level, vast,
+    score, top, level, vast,
     in: score - start(level),
     nodig: start(level + 1) - start(level),
     bodem: Math.max(start(maandagLevel - 1), start(vast))

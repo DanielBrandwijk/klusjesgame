@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Klusjesgame</title>
+  <meta name="description" content="Klusjes doen en levels halen">
+  <meta name="author" content="Daniël Brandwijk">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#bfe9ff">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+  <link rel="stylesheet" href="spel.css">
+  <script src="config.js"></script>
+  <script type="module" src="js/spel.js"></script>
+</head>
+<body>
+<div id="mis" hidden><p id="mt" role="alert"></p><button id="opnieuw">Opnieuw proberen</button></div>
+<main id="menu" hidden><div>
+<div class="wie"><h1 id="naam"></h1><button id="taken">Voor ouders</button></div>
+<span id="level"></span><div class="voortgang" aria-hidden="true"><i id="vol"></i></div><p id="punten"></p>
+<p id="vlek" hidden></p>
+<div class="rij"><button id="nieuw" hidden></button><span id="beurten"></span><button id="spullen">Mijn spullen</button></div>
+<div id="kaarten">
+<button class="kaart" data-ga="paleis"><canvas></canvas><b>Paleiskamer</b><span>Loop rond en maak je kamer mooi</span></button>
+<button class="kaart" data-ga="turn"><canvas></canvas><b>Turnzaal</b><span>Leer springen, van streksprong tot salto</span></button>
+<button class="kaart" data-ga="voetbal"><canvas></canvas><b>Voetbalveld</b><span>Leer voetballen, van dribbelen tot scoren</span></button>
+</div></div></main>
+<div id="spel" hidden>
+<canvas id="doek" aria-label="Speelveld"></canvas>
+<div id="boven"><button id="terug">Terug</button><div id="tip" role="status"></div><button id="geluid" aria-pressed="true">Geluid aan</button></div>
+<div id="onder"></div>
+<div id="uitslag" hidden><div><svg id="medaille" viewBox="0 0 100 110" width="110" aria-hidden="true"><path d="M28 0h18l10 42H40zM72 0H54L44 42h16z" fill="#d6336c"/><circle id="mk" cx="50" cy="70" r="36"/><path d="M50 48l7 14 15 2-11 11 3 15-14-7-14 7 3-15-11-11 15-2z" fill="#fff"/></svg><h2 id="ut"></h2><p id="up"></p><p id="ub"></p><button id="verder" hidden></button><button id="weer">Nog een keer</button><button id="kies" hidden>Andere sprong</button><button id="weg">Terug naar het begin</button></div></div>
+<div id="keuze" hidden><div><h2 id="kk"></h2><p id="ku"></p><div id="sprongen"></div><button id="dicht">Terug naar het begin</button></div></div>
+</div>
+<dialog id="vel"></dialog>
+<div id="melding" role="status" aria-live="polite"></div>
+</body>
+</html>

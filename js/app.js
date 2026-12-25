@@ -1,9 +1,10 @@
 // Klusjesgame: schermen en bediening.
 import * as api from './api.js';
-import { esc, meld } from './hulp.js';
-import { vandaag, plus, weekdag, dagNaam, WEEKDAGEN } from './datum.js';
-import { stand, takenVan, goedTeMaken, luisteren, start } from './regels.js';
-import { figuur, looks } from './figuur.js';
+import { esc, meld, lees, bewaar } from './hulp.js';
+import { weekdag, dagNaam, WEEKDAGEN } from './datum.js';
+import { takenVan, goedTeMaken, luisteren } from './regels.js';
+import { haalAlles } from './gegevens.js';
+import { figuur, uiterlijk } from './figuur.js';
 
 const scherm = document.getElementById('scherm');
 const vel = document.getElementById('vel');
@@ -19,39 +20,22 @@ const SOORT = { dag: 'Elke dag', week: 'Eén keer per week', bonus: 'Bonus' };
 const pt = (n) => (n > 0 ? '+' + n : n < 0 ? '−' + -n : '0');
 
 /* ---- gegevens ---- */
-async function laad() {
-  const v = vandaag(), vanaf = plus(v, -14);
-  const [personen, kinderen, taken, dagen, regels, totalen] = await Promise.all([
-    api.haal('gp_personen', 'select=id,naam,volgorde&soort=eq.kind&actief=is.true&order=volgorde'),
-    api.haal('kg_kinderen'),
-    api.haal('kg_taken', 'select=*&order=volgorde'),
-    api.haal('kg_dagen', 'select=kind_id,datum&datum=gte.' + vanaf),
-    api.haal('kg_regels', 'select=*&order=gemaakt_op&datum=gte.' + vanaf),
-    api.rpc('kg_totalen', {})
-  ]);
-  const kids = personen.map((p) => {
-    const k = kinderen.find((x) => x.kind_id === p.id);
-    return {
-      id: p.id, naam: p.naam, mee: !!k, ...(k || {}),
-      taken: taken.filter((t) => t.kind_id === p.id),
-      klaar: new Set(dagen.filter((d) => d.kind_id === p.id).map((d) => d.datum)),
-      regels: regels.filter((r) => r.kind_id === p.id),
-      stand: stand(totalen.filter((t) => t.kind === p.id), v)
-    };
-  });
-  D = { v, g: plus(v, -1), kids };
-}
+async function laad() { D = await haalAlles(); }
 const kind = (id) => D.kids.find((k) => k.id === id && k.mee);
 const puntenOp = (k, dag) => k.regels.filter((r) => r.datum === dag).reduce((s, r) => s + r.punten, 0);
 const gisterenOpen = (k) => !k.pauze && D.g >= k.begonnen && !k.klaar.has(D.g);
 
 /* ---- onderdelen ---- */
-const poppetje = (k, extra = '') => `<canvas class="pop ${k.wereld}" data-pop="${k.wereld}" ${extra} aria-hidden="true"></canvas>`;
+const poppetje = (k, extra = '') => `<canvas class="pop ${k.wereld}" data-pop="${k.id}" ${extra} aria-hidden="true"></canvas>`;
 function balk(s) {
   const p = Math.round((s.in / s.nodig) * 100);
   return `<div class="voortgang" role="progressbar" aria-valuemin="0" aria-valuemax="${s.nodig}" aria-valuenow="${s.in}" aria-label="Punten in level ${s.level}"><i style="width:${p}%"></i></div>
     <p class="onderbalk"><span>${s.in} van ${s.nodig} punten</span><span>Level ${s.level + 1}</span></p>`;
 }
+const speelKnop = (k) => {
+  const extra = [k.kiezen ? `${k.kiezen} te kiezen` : '', k.beurten ? `${k.beurten} ${k.beurten === 1 ? 'beurt' : 'beurten'}` : ''].filter(Boolean).join(', ');
+  return `<button class="speel" data-doe="speel" data-kind="${k.id}">Spelen${extra ? `<em>${extra}</em>` : ''}</button>`;
+};
 const knopTerug = (naar) => `<a class="terug" href="${naar}">Terug</a>`;
 
 /* ---- schermen ---- */
@@ -80,6 +64,7 @@ function thuis() {
         ${k.pauze ? '<p class="pauze">Op pauze. Er gaan geen punten af.</p>' : `<p>Vandaag ${klaar} van ${rij.length} taken gedaan, ${pt(puntenOp(k, D.v))} punten.</p>`}
         ${gisterenOpen(k) ? `<a class="knop let" href="#/rondje/${k.id}/${D.g}">Gisteren nog invullen</a>` : ''}
         <div class="twee"><a class="knop" href="#/kind/${k.id}">Taken</a>${k.pauze ? '' : k.klaar.has(D.v) ? '<span class="gedaan">Avondrondje klaar</span>' : `<a class="knop hoofd" href="#/rondje/${k.id}/${D.v}">Avondrondje</a>`}</div>
+        ${speelKnop(k)}
       </div></section>`;
   };
   scherm.innerHTML = `<header class="boven"><h1>${esc(dagNaam(D.v))}</h1><a class="terug" href="#/ouders">Ouders</a></header><div class="kinderen">${D.kids.map(kaart).join('')}</div>`;
@@ -161,9 +146,9 @@ function uitslagScherm(k) {
   const { oud } = rondje.uitslag, s = k.stand, som = puntenOp(k, rondje.dag);
   const mis = k.regels.filter((x) => x.datum === rondje.dag && x.uitkomst === 'nee' && x.soort === 'taak').length;
   const kop = s.level > oud.level ? `Level ${s.level} gehaald!` : s.level < oud.level ? `Terug naar level ${s.level}` : som > 0 ? 'Goed gedaan!' : 'Morgen weer een kans';
-  scherm.innerHTML = `<section class="vraag uitslag ${k.wereld}">${poppetje(k, som > 0 ? 'data-blij' : '')}<h1 tabindex="-1">${kop}</h1><p class="som">${pt(som)}</p><p>punten ${rondje.dag === D.v ? 'vandaag' : 'gisteren'}</p>${balk(s)}
+  scherm.innerHTML = `<section class="vraag uitslag ${k.wereld}">${poppetje(k, som > 0 ? 'data-blij' : '')}<h1 tabindex="-1">${kop}</h1><p class="som">${pt(som)}</p><p>punten ${rondje.dag === D.v ? 'vandaag' : 'gisteren'}</p>${balk(s)}${k.kiezen ? `<p><b>${esc(k.naam)} mag iets nieuws kiezen!</b></p>` : ''}
     ${mis ? `<p class="klein">${mis === 1 ? 'Eén taak is' : mis + ' taken zijn'} niet gedaan. ${rondje.dag === D.v ? 'Morgen' : 'Vandaag'} kan ${esc(k.naam)} dat nog goedmaken.</p>` : ''}
-    <a class="knop ja" href="#/">Klaar</a></section>`;
+    ${speelKnop(k)}<a class="knop ja" href="#/">Klaar</a></section>`;
   const i = scherm.querySelector('.voortgang i');
   if (!rondje.uitslag.getoond && !rustig.matches && i) {
     const naar = i.style.width;
@@ -182,6 +167,11 @@ function confetti() {
 }
 
 /* ---- ouderdeel ---- */
+// Staat de telefoon op spelen, dan komt een kind niet bij de taken zonder rekensom.
+function slot(k) {
+  rekensom();
+  scherm.querySelector('.boven').innerHTML = `<button class="hoofd" data-doe="speel" data-kind="${k.id}">Verder spelen</button>`;
+}
 function rekensom() {
   const a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4);
   scherm.innerHTML = `<header class="boven">${knopTerug('#/')}</header><form class="kaart welkom" data-form="som" data-goed="${a * b}"><h1>Voor ouders</h1>
@@ -195,7 +185,7 @@ function ouders() {
     <button data-doe="taak" data-kind="${k.id}">Taak toevoegen</button></section>`).join('')}
     <section class="kaart"><h2>Zo werken de punten</h2><ul class="uitleg">
       <li>Minpunten komen er alleen bij als jullie het avondrondje invullen. Vergeten? Dan kan het de volgende dag nog.</li>
-      <li>Een gemiste taak is de volgende dag goed te maken.</li><li>Een kind zakt hoogstens één level per week.</li><li>Level 5, 10, 15 enzovoort raak je niet meer kwijt.</li><li>Een ongelukje in de broek kost nooit punten.</li></ul></section>
+      <li>Een gemiste taak is de volgende dag goed te maken.</li><li>Een kind zakt hoogstens één level per week.</li><li>Level 5, 10, 15 enzovoort raak je niet meer kwijt.</li><li>Elke gedane taak is een oefenbeurt in het spel, hoogstens 10 gespaard. Per 50 punten mag een kind iets kiezen.</li><li>Een ongelukje in de broek kost nooit punten.</li></ul></section>
     <button data-doe="uitloggen">Uitloggen</button>`;
 }
 function taakVel(k, t) {
@@ -219,6 +209,8 @@ let vorigeHash = null;
 function toon() {
   if (!api.ingelogd()) return login();
   if (!D) return;
+  const speler = kind(lees('speelstand'));
+  if (speler) { document.body.dataset.sfeer = speler.wereld; return slot(speler); }
   const [, waar, id, dag] = location.hash.split('/');
   const k = id && kind(id), nieuw = vorigeHash !== location.hash;
   vorigeHash = location.hash;
@@ -253,12 +245,13 @@ async function doe(werk, klaar) {
 }
 
 /* ---- poppetjes ---- */
+const uiterlijkVan = (id) => { const k = kind(id) || {}; return uiterlijk(k.wereld, k.inrichting); };
 let poppen = [], lus = 0;
 function tekenPoppen() {
   poppen = [...document.querySelectorAll('canvas[data-pop]')].map((e, i) => {
     const r = e.getBoundingClientRect(), d = Math.min(2.5, devicePixelRatio || 1);
     e.width = r.width * d; e.height = r.height * d;
-    return { c: e.getContext('2d'), w: r.width, h: r.height, d, look: looks[e.dataset.pop], blij: 'blij' in e.dataset, i };
+    return { c: e.getContext('2d'), w: r.width, h: r.height, d, look: uiterlijkVan(e.dataset.pop), blij: 'blij' in e.dataset, i };
   });
   cancelAnimationFrame(lus); beeld(performance.now());
 }
@@ -271,6 +264,7 @@ function beeld(t) {
   }
   if (poppen.length && !rustig.matches && !document.hidden) lus = requestAnimationFrame(beeld);
 }
+if (document.fonts) document.fonts.ready.then(() => tekenPoppen());
 
 /* ---- bediening ---- */
 const DOEN = {
@@ -288,6 +282,7 @@ const DOEN = {
   taak: (e) => { const k = kind(e.kind); taakVel(k, k.taken.find((t) => t.id === e.taak)); },
   taakweg: async (e) => { if (await doe(() => api.wijzig('kg_taken', 'id=eq.' + e.taak, { actief: false }), 'Taak gestopt.')) vel.close(); },
   sluit: () => vel.close(),
+  speel: (e) => { bewaar('speelstand', e.kind); location.href = 'spel.html'; },
   uitloggen: async () => { await api.uitloggen(); D = null; ouder = false; location.hash = '#/'; toon(); }
 };
 document.addEventListener('click', (ev) => {
@@ -307,7 +302,7 @@ document.addEventListener('submit', async (ev) => {
     const b = f.querySelector('button'); b.disabled = true; zeg('');
     try { await api.inloggen(v.mail.trim(), v.wachtwoord); await ververs(); } catch (e) { zeg(e.message); b.disabled = false; }
   } else if (f.dataset.form === 'som') {
-    if (v.som.trim() === f.dataset.goed) { ouder = true; toon(); } else { zeg('Dat klopt niet.'); f.som.select(); }
+    if (v.som.trim() === f.dataset.goed) { if (kind(lees('speelstand'))) bewaar('speelstand', null); else ouder = true; toon(); } else { zeg('Dat klopt niet.'); f.som.select(); }
   } else if (f.dataset.form === 'taak') {
     const k = kind(f.dataset.kind);
     const rij = { naam: v.naam.trim(), soort: v.soort, uiterlijk: Number(v.uiterlijk), plus: Number(v.plus), min: v.soort === 'bonus' ? 0 : Number(v.min) };
@@ -317,6 +312,7 @@ document.addEventListener('submit', async (ev) => {
   }
 });
 addEventListener('hashchange', toon);
+addEventListener('pageshow', (e) => { if (e.persisted) { toon(); if (api.ingelogd()) ververs(); } }); // terug uit het spel
 addEventListener('resize', tekenPoppen);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) return;

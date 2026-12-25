@@ -1,4 +1,4 @@
-// Tekent de kinderen van de game (stijl: vrolijk vlak). Overgenomen uit het proefje.
+// Tekent de kinderen van de game (stijl: vrolijk vlak). Ook de tekenhulpjes voor het spel.
 const { max, min, sin, cos, hypot, PI } = Math;
 const klem=(v,a,b)=>max(a,min(b,v)),mix=(a,b,k)=>a+(b-a)*k;
 const K={goud:'#ffc533',rood:'#e23a78',rood2:'#ff7eae',lucht:'#7fd4fb',groen:'#55c96b',groen2:'#2fa85a',wit:'#ffffff',jurk:'#7a45e6',jurk2:'#b48cff',ink:'#34204a',blauw:'#2f9be8',mat:'#2f8fd6',nacht:'#142a5c',nacht2:'#2c57a0',gras:'#36b254',gras2:'#2b9d49',shirt:'#ff6a1a',kat:'#ffa31a',hout:'#a8683a',huid:'#f8cda9',huid2:'#c98c5f'};
@@ -62,7 +62,7 @@ function figuur(c,x,y,s,o){
     if(L.kous)P.b([half(q[1],q[2],.25),q[2]],13.5,L.kous);
     c.save();c.translate(...q[2]);c.rotate(-ra);L.schoen?P.v('M -8 -3 Q 0 -8 7 -4 Q 19 -1 17 7 L -8 7 Z',L.schoen):P.e(3,3,9,5,L.huid);c.restore();
   };
-  const arm=q=>{P.b(q,9.5,L.lang?L.shirt:L.huid);if(L.shirt&&!L.lang)P.b([q[0],half(q[0],q[1],.7)],12.5,L.shirt);if(L.jurk)P.e(q[0][0]+2,q[0][1]+1,9,8,L.jurk2);L.hand?P.e(...q[2],10,10,L.hand):P.e(...q[2],5.6,5.8,L.huid)};
+  const arm=(q,band)=>{P.b(q,9.5,L.lang?L.shirt:L.huid);if(L.shirt&&!L.lang)P.b([q[0],half(q[0],q[1],.7)],12.5,L.shirt);if(band)P.b([half(q[0],q[1],.5),half(q[0],q[1],.9)],13.5,K.goud);if(L.jurk)P.e(q[0][0]+2,q[0][1]+1,9,8,L.jurk2);L.hand?P.e(...q[2],10,10,L.hand):P.e(...q[2],5.6,5.8,L.huid)};
   c.save();c.translate(x,y-75*F*s);c.scale(F*s*(o.kijk||1),F*s);
   if(h.rot){c.translate(0,-20);c.rotate(h.rot);c.translate(0,20)}
   const zw=h.zwaai||0;
@@ -84,20 +84,34 @@ function figuur(c,x,y,s,o){
     if(L.nr){c.save();c.scale(o.kijk<0?-1:1,1);c.font='800 24px "Baloo 2",sans-serif';c.textAlign='center';c.fillStyle='#fff';c.fillText(L.nr,0,-11);c.restore()}}
   if(o.rug){
     P.e(-22,-76,5,6.5,L.huid);P.e(22,-76,5,6.5,L.huid);P.v('M -24 -80 C -30 -112 30 -112 24 -80 C 24 -62 14 -53 0 -53 C -14 -53 -24 -62 -24 -80 Z',L.haar);
+    if(L.krul)for(const q of[[-23,-74],[-25,-88],[-16,-100],[0,-106],[16,-100],[25,-88],[23,-74],[-10,-86],[10,-86],[0,-70],[-13,-62],[13,-62]])P.e(q[0],q[1],9,9,L.haar);
+    if(L.kam)P.v('M -7 -56 L -8 -104 L -4 -124 L 2 -116 L 7 -126 L 9 -104 L 7 -56 Z',donker(L.haar,.35));
+    if(L.band)P.b([[-24,-84],[0,-81],[24,-84]],7,L.band,{plat:1});
     if(L.kapsel==='staart'){P.v('M -7 -96 C -20 -76 -14 -48 0 -36 C 14 -48 20 -76 7 -96 Z',licht(L.haar,.1));P.e(0,-96,8,6,K.goud)}
   }else{
     gezicht(P,L,h);
     if(L.kapsel==='kort')P.v('M -25 -76 C -34 -112 10 -118 22 -104 C 32 -100 28 -86 26 -80 C 22 -90 16 -92 8 -90 C -4 -88 -14 -92 -18 -84 Z',L.haar);
     else P.v('M -24 -80 C -30 -112 28 -114 27 -78 C 24 -88 16 -94 8 -95 C 0 -88 -16 -86 -24 -80 Z',L.haar);
+    if(L.krul)for(const q of[[-25,-80],[-24,-92],[-15,-102],[-3,-107],[10,-106],[21,-99],[27,-88]])P.e(q[0],q[1],8.5,8.5,L.haar);
+    if(L.kam)P.v('M -12 -102 L -10 -124 L -1 -114 L 6 -130 L 11 -114 L 21 -120 L 17 -98 Z',donker(L.haar,.35));
+    if(L.band)P.b([[-25,-88],[1,-96],[27,-88]],6,L.band,{plat:1});
     if(L.kapsel==='staart')P.e(-17,-98,6,6,K.goud);
   }
-  if(L.kroon){P.v('M -17 -101 L -21 -124 L -10 -113 L 1 -129 L 11 -113 L 22 -123 L 18 -101 Q 0 -107 -17 -101 Z',K.goud);P.e(1,-110,3.6,3.6,K.rood,{egaal:1})}
-  arm(punt(13,-38,a[0],a[1],21));
+  if(L.kroon==='bloem'){for(const[i,q]of[[-19,-97],[-9,-103],[2,-105],[13,-103],[22,-97]].entries()){for(let k=0;k<5;k++)P.e(q[0]+cos(k*1.257)*4.4,q[1]+sin(k*1.257)*4.4,3.6,3.6,['#ff7eae','#ffffff','#b48cff'][i%3],{egaal:1});P.e(q[0],q[1],2.8,2.8,K.goud,{egaal:1})}}
+  else if(L.kroon){const dm=L.kroon==='diamant';P.v('M -17 -101 L -21 -124 L -10 -113 L 1 -129 L 11 -113 L 22 -123 L 18 -101 Q 0 -107 -17 -101 Z',dm?'#cfeeff':K.goud);P.e(1,-110,dm?4.6:3.6,dm?4.6:3.6,dm?'#2f9be8':K.rood,{egaal:1});if(dm)for(const q of[[-21,-124],[1,-129],[22,-123]])P.e(q[0],q[1],3.4,3.4,'#ffffff',{egaal:1})}
+  arm(punt(13,-38,a[0],a[1],21),L.arm);
   c.restore();
 }
-const JURKEN=[['#7a45e6','#b48cff'],['#e8336f','#ff9cc2'],['#0f9d8a','#7fe0cf'],['#2277dd','#9fd0ff']];
-const meisje=()=>{const j=JURKEN[0%4];return{huid:K.huid,haar:'#80441f',kapsel:'lang',jurk:j[0],jurk2:j[1],schoen:K.goud,kroon:1}};
 
-const speler={huid:K.huid,haar:'#80441f',kapsel:'kort',shirt:K.shirt,kous:K.shirt,broek:'#ffffff',schoen:K.goud,nr:'10'};
-export const looks = { paleis: meisje(), voetbal: speler };
-export { figuur };
+/* wat een kind heeft aangetrokken; '' is waarmee het begint */
+const JURK={'':['#7a45e6','#b48cff'],'jurk-roze':['#e8336f','#ff9cc2'],'jurk-groen':['#0f9d8a','#7fe0cf'],'jurk-blauw':['#2277dd','#9fd0ff'],'jurk-goud':['#eda21b','#ffe08a']};
+const SHIRT={'':K.shirt,'shirt-blauw':'#2277dd','shirt-rood':'#d92f3f','shirt-paars':'#7a45e6','shirt-groen':'#14806a'};
+const SCHOEN={'':'#34204a','schoen-rood':'#e0333f','schoen-blauw':'#2f9be8','schoen-groen':'#7be04a','schoen-goud':K.goud};
+export function uiterlijk(wereld,inr={}){
+  const aan=s=>(inr.aan||{})[s]||'';
+  if(wereld==='paleis'){const j=JURK[aan('jurk')]||JURK[''];return{huid:K.huid,haar:'#80441f',kapsel:'lang',jurk:j[0],jurk2:j[1],schoen:K.goud,kroon:{'kroon-bloem':'bloem','kroon-diamant':'diamant'}[aan('kroon')]||'goud'}}
+  const t=SHIRT[aan('shirt')]||K.shirt,h=aan('haar');
+  return{huid:K.huid,haar:h==='haar-blond'?'#e8b448':'#80441f',kapsel:'kort',krul:h==='haar-krul',kam:h==='haar-hanenkam',band:aan('band')?'#ffffff':0,arm:!!aan('arm'),shirt:t,kous:t,broek:'#ffffff',schoen:SCHOEN[aan('schoen')]||SCHOEN[''],nr:{'nummer-7':'7','nummer-11':'11'}[aan('nummer')]||'10'};
+}
+const wisLagen=()=>{lagen={}},wisHouding=id=>{delete vorige[id]};
+export{klem,mix,K,licht,donker,rh,boog,pen,laag,wisLagen,wisHouding,figuur};
