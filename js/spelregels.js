@@ -192,8 +192,8 @@ export const strafserie = (serie) => (serie.filter(Boolean).length >= 2 ? 'winst
 
 // Regiokampioenschap: drie verzonnen turnsters turnen mee. eigen = gemiddeld cijfer per onderdeel dat al geweest is.
 const RIVALEN = [['Mila', 8.9], ['Jasmijn', 8.2], ['Fenna', 7.4]], WISSEL = [0.2, -0.3, 0.1, 0.3, -0.2, -0.1];
-export function tussenstand(naam, eigen) {
+export function tussenstand(naam, eigen, rivalen = RIVALEN) {
   const gem = (l) => l.reduce((a, b) => a + b, 0) / l.length;
-  const rij = [{ naam, ik: true, cijfer: gem(eigen) }, ...RIVALEN.map(([n, sterk], k) => ({ naam: n, cijfer: gem(eigen.map((_, i) => sterk + WISSEL[(i + k * 2) % 6])) }))];
+  const rij = [{ naam, ik: true, cijfer: gem(eigen) }, ...rivalen.map(([n, sterk], k) => ({ naam: n, cijfer: gem(eigen.map((_, i) => sterk + WISSEL[(i + k * 2) % 6])) }))];
   return rij.map((x) => ({ ...x, cijfer: Math.round(x.cijfer * 10) / 10 })).sort((a, b) => b.cijfer - a.cijfer || (b.ik ? 1 : 0) - (a.ik ? 1 : 0));
 }

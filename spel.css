@@ -64,3 +64,6 @@ h1{font-size:clamp(34px,8vw,50px);line-height:1.05;font-weight:800;margin:0 0 18
 #melding.zichtbaar{opacity:1;visibility:visible}
 #melding.fout{background:#8f1746}
 #boven{top:calc(10px + env(safe-area-inset-top))}
+#onder button.half{font-size:26px;font-weight:800;min-height:72px;min-width:min(150px,42%);border-radius:36px;background:var(--geel);box-shadow:0 6px 0 #c98a00}
+#vel button:disabled{opacity:.5}
+#onder button.kwart{font-size:19px;font-weight:800;min-height:64px;min-width:78px;padding:0 10px;border-radius:32px;background:var(--geel);box-shadow:0 5px 0 #c98a00}

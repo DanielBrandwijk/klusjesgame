@@ -63,3 +63,27 @@ window.kamers = (l, h = 380, per = 2) => {
   });
   document.body.append(e);
 };
+
+// Beeldreeks van een turnoefening met vanzelf tikken; mis = nummer van de tik die gemist wordt.
+window.turnreeks = (nr, van, tot, n = 12, mis = -1, per = 6) => {
+  const S = __proef.S.turn, l = Array.from({ length: n }, (_, i) => van + (tot - van) * i / (n - 1)), oud = document.querySelector('canvas[style*=fixed]'); if (oud) oud.remove();
+  S.nep = () => { const d = S.truc.toestel === 'Reeks' && S.R().tikken[S.deel]; if (d && S.fase === 'warm' && S.t >= d[0] - 0.01 + (S.deel === mis ? 9 : 0)) S.down(); };
+  return window.reeks(nr, l, 'turn', per);
+};
+// Meer oefeningen onder elkaar: [[nummer, van, tot, gemiste tik], ...]
+window.turnblad = (rijen, kol = 12, soort = 'turn') => {
+  window.requestAnimationFrame = () => 0; let klok = performance.now(); performance.now = () => (klok += 500);
+  const S = __proef.S[soort], oud = document.querySelector('canvas[style*=fixed]'); if (oud) oud.remove(); if (!document.getElementById('menu').hidden) document.querySelector(`[data-ga=${soort}]`).click();
+  const e = document.createElement('canvas'), w = innerWidth / kol, sch = w / 330, hh = 250 * sch; e.width = innerWidth; e.height = hh * rijen.length; e.style.cssText = 'position:fixed;left:0;top:0;z-index:99;background:#fff'; const c = e.getContext('2d');
+  rijen.forEach(([nr, van, tot, mis = -1], r) => {
+    S.over = 1; S.eigen = []; S.zet(nr); let t = 0;
+    for (let i = 0; i < kol; i++) {
+      const doel = van + (tot - van) * i / (kol - 1);
+      while (t < doel) { const R = S.R && S.truc.toestel === 'Reeks' && S.R(), d = R && R.tikken[S.deel]; if (d && S.fase === "warm" && S.t >= d[0] - 0.01 + (S.deel === mis ? 9 : 0)) S.down(); if (S.R && !S.truc.toestel) springtik(S); S.upd(1 / 60, 330, 700); t += 1 / 60; }
+      const k = document.createElement('canvas'); k.width = 330 * sch; k.height = 700 * sch; const q = k.getContext('2d'); q.scale(sch, sch); S.oordT = 0; const dl = S.deel; if (S.R && S.truc.toestel === 'Reeks') S.deel = 99; S.draw(q, 330, 700); S.deel = dl;
+      c.drawImage(k, 0, (window.boven || 360) * sch, 330 * sch, hh, i * w, r * hh, w - 2, hh - 2);
+    }
+  });
+  document.body.append(e);
+};
+window.springtik = (T) => { if (T.fase === 'warm' && !T.rij && !T.vlucht && T.t >= 0.11) T.down(); if (T.fase === 'groot') { const p = T.t / 2.5; if (T.p1 === null && p >= 0.25) T.down(); else if (T.p1 >= 0 && T.p2 === null && p >= T.doel()) T.down(); } };

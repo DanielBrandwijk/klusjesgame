@@ -1,0 +1,45 @@
+// De kampioenschappen aan het eind van elk hoofdstuk. Alle namen van turnsters en clubs zijn verzonnen.
+
+/* ---- turnen ----
+   rondes: rij = onderdelen, kies = hoeveel het kind er zelf bij kiest uit keus. door = met hoeveel je naar de volgende ronde gaat.
+   rivalen: [naam, hoe sterk], sterkste eerst; in een volgende ronde blijven de sterksten over. */
+export const TURNSHOWS = {
+  kampioen: { naam: 'Kampioenschap', vanaf: 20, bord: 'KAMPIOENSCHAP', kies: 2, keus: ['heel', 'balk', 'radslag', 'koprol', 'arabier'], rondes: [{ naam: 'Finale', rij: ['handstand', 'brug', 'salto', 'paard'] }],
+    rivalen: [['Mila', 8.9], ['Jasmijn', 8.2], ['Fenna', 7.4]], titels: ['Kampioen van de regio!', 'Tweede van de regio!', 'Derde van de regio!', 'Vierde van de regio'], uit: 'Hoofdstuk 2 is uitgespeeld!', goud: 'Jij bent de kampioen van de regio!' },
+  nk: { naam: 'Nederlands kampioenschap', vanaf: 30, bord: 'NK TURNEN', door: 4, rondes: [{ naam: 'Voorronde', rij: ['borst', 'flikflak', 'balkrad', 'paard'] }, { naam: 'Finale', rij: ['schroef', 'achterover', 'vloer'] }],
+    rivalen: [['Mila', 9.1], ['Noor', 8.7], ['Isa', 8.2], ['Jasmijn', 7.7], ['Vera', 7.3], ['Fenna', 6.9], ['Roos', 6.5]], titels: ['Kampioen van Nederland!', 'Tweede van Nederland!', 'Derde van Nederland!', 'Vierde van Nederland'], uit: 'Hoofdstuk 3 is uitgespeeld!', goud: 'Jij bent de kampioen van Nederland!' },
+  ek: { naam: 'Europees kampioenschap', vanaf: 40, bord: 'EK TURNEN', kies: 2, door: 4, keus: ['flikflak', 'achterover', 'schroef', 'balkrad', 'buikdraai'], rondes: [{ naam: 'Voorronde', rij: ['spagaat', 'balkstand', 'overslag'] }, { naam: 'Finale', rij: ['buikdraai', 'serie', 'vloer'] }],
+    rivalen: [['Elena', 9.1], ['Mila', 8.8], ['Sofie', 8.4], ['Lotte', 7.9], ['Ines', 7.5], ['Klara', 7.1], ['Noor', 6.8]], titels: ['Kampioen van Europa!', 'Tweede van Europa!', 'Derde van Europa!', 'Vierde van Europa'], uit: 'Hoofdstuk 4 is uitgespeeld!', goud: 'Jij bent de kampioen van Europa!' },
+  wk: { naam: 'Wereldkampioenschap', vanaf: 50, bord: 'WK TURNEN', door: 4, rondes: [{ naam: 'Voorronde', rij: ['losrad', 'balkdraai', 'paard'] }, { naam: 'Halve finale', rij: ['reus', 'overslag'] }, { naam: 'Finale', rij: ['dubbel', 'doorrol', 'vloer'] }],
+    rivalen: [['Aiko', 9.2], ['Elena', 8.9], ['Zoey', 8.4], ['Mila', 7.9], ['Priya', 7.6], ['Amara', 7.2], ['Lucia', 6.9]], titels: ['Kampioen van de wereld!', 'Tweede van de wereld!', 'Derde van de wereld!', 'Vierde van de wereld'], uit: 'Hoofdstuk 5 is uitgespeeld!', goud: 'Jij bent de kampioen van de wereld!' },
+  spelen: { naam: 'Wereldspelen', vanaf: 60, bord: 'WERELDSPELEN', kies: 2, door: 4, keus: ['losrad', 'doorrol', 'serie', 'dubbel', 'balkdraai'], rondes: [{ naam: 'Voorronde', rij: ['balkflik', 'paardhalf'] }, { naam: 'Halve finale', rij: ['balksalto', 'reus'] }, { naam: 'Finale', rij: ['reusaf', 'serie3', 'vloer'] }],
+    rivalen: [['Aiko', 9.3], ['Amara', 8.9], ['Elena', 8.5], ['Zoey', 8], ['Mila', 7.7], ['Lucia', 7.3], ['Priya', 7]], titels: ['Goud op de Wereldspelen!', 'Zilver op de Wereldspelen!', 'Brons op de Wereldspelen!', 'Vierde op de Wereldspelen'], uit: 'Hoofdstuk 6 is uitgespeeld!', goud: 'Jij hebt goud van de Wereldspelen!' },
+  gala: { naam: 'Sterrengala', vanaf: 70, bord: 'STERRENGALA', kies: 1, keus: ['spagaat', 'balkdraai', 'doorrol', 'losrad'], rondes: [{ naam: 'Gala', rij: ['lint', 'hoepel', 'bal', 'zweef', 'gooivang'] }],
+    rivalen: [['Yuki', 9.3], ['Amara', 8.8], ['Bella', 8.3]], titels: ['De ster van het gala!', 'Tweede van het gala!', 'Derde van het gala!', 'Vierde van het gala'], uit: 'Hoofdstuk 7 is uitgespeeld!', goud: 'Jij bent de ster van het gala!' },
+  finale: { naam: 'Koninklijke finale', vanaf: 80, bord: 'KONINKLIJKE FINALE', door: 4, rondes: [{ naam: 'Voorronde', rij: ['strek2', 'reusaf', 'balkflik', 'lint'] }, { naam: 'Halve finale', rij: ['paardsalto', 'schroef2'] }, { naam: 'Finale', rij: ['dubbel2', 'eigen', 'vloer'] }],
+    rivalen: [['Aiko', 9.4], ['Yuki', 9], ['Amara', 8.6], ['Elena', 8.1], ['Mila', 7.8], ['Zoey', 7.4], ['Bella', 7]], titels: ['Koningin van het turnen!', 'Tweede van de finale!', 'Derde van de finale!', 'Vierde van de finale'], uit: 'Je hebt het hele spel uitgespeeld!', goud: 'Jij bent de koningin van het turnen!' }
+};
+
+/* ---- voetbal ----
+   kansen = wat er in een wedstrijd langskomt; 'keep' = zelf in het doel staan.
+   tegen = na welke kans de ander scoort. poule = wedstrijden om punten: 3 voor winst, 1 voor gelijk. nodig = punten om door te gaan. */
+const club = (naam, club, kleur, snel, tegen, kansen) => ({ naam, club, kleur, snel, tegen, kansen });
+const p = (n, ...r) => ({ ...club('Wedstrijd ' + n, ...r), poule: 1 });
+export const TOERNOOIEN = {
+  toernooi: { naam: 'Toernooi', vanaf: 10, extra: 'bal', uit: 'Je hebt het toernooi gewonnen. Hoofdstuk 1 is uitgespeeld!', goud: 'Je hebt de beker van het toernooi!',
+    rondes: [club('Kwartfinale', 'Gele Wespen', '#f2b705', .14, [1]), club('Halve finale', 'Witte Wolven', '#eef1f8', .2, [0]), club('Finale', 'Zwarte Panters', '#3a3350', .27, [0, 2])] },
+  bekertoernooi: { naam: 'Bekertoernooi', vanaf: 20, uit: 'De beker is van jullie. Hoofdstuk 2 is uitgespeeld!', goud: 'Jullie hebben het bekertoernooi gewonnen!',
+    rondes: [['Achtste finale', 'Rode Draken', '#d92f3f', .24, [1]], ['Kwartfinale', 'Blauwe Haaien', '#2277dd', .27, [0, 2]], ['Halve finale', 'Paarse Uilen', '#7a45e6', .3, [1, 3]], ['Finale', 'Zilveren Beren', '#aeb9d3', .33, [0, 2]]].map(r => club(...r, ['straf', 'kop', 'volley', 'vrij'])) },
+  land: { naam: 'Landskampioenschap', kort: 'Competitie', vanaf: 30, stand: [['Zilveren Beren', 9], ['Rode Draken', 7], ['Blauwe Haaien', 6], ['Gele Wespen', 4], ['Witte Wolven', 2]], uit: 'Jullie zijn kampioen van het land. Hoofdstuk 3 is uitgespeeld!', goud: 'Jullie zijn kampioen van Nederland!',
+    rondes: [p(1, 'Witte Wolven', '#eef1f8', .24, [1], ['een2', 'kop', 'keep', 'vrij']), p(2, 'Gele Wespen', '#f2b705', .26, [2], ['lob', 'keep', 'volley', 'straf']), p(3, 'Blauwe Haaien', '#2277dd', .28, [0], ['effect', 'een2', 'keep', 'kop']), p(4, 'Rode Draken', '#d92f3f', .3, [1], ['keep', 'omhaal', 'lob', 'straf']), p(5, 'Zilveren Beren', '#aeb9d3', .32, [0], ['effect', 'keep', 'een2', 'omhaal'])] },
+  europa: { naam: 'Europacup', vanaf: 40, nodig: 4, uit: 'De beste club van Europa! Hoofdstuk 4 is uitgespeeld!', goud: 'Jullie hebben de Europacup gewonnen!',
+    rondes: [p(1, 'Zonnestad', '#f2b705', .28, [1], ['diep', 'kop', 'keep', 'effect']), p(2, 'Bergdal', '#2fa85a', .3, [2], ['hak', 'keep', 'een2', 'straf']), p(3, 'Havenstad', '#2277dd', .3, [0], ['lob', 'diep', 'keep', 'volley']), club('Halve finale', 'Kasteelburg', '#7a45e6', .32, [1], ['effect', 'keep', 'hak', 'omhaal']), club('Finale', 'Gouden Leeuwen', '#e39a10', .34, [0], ['diep', 'keep', 'kop', 'lob'])] },
+  landen: { naam: 'Europees kampioenschap', vanaf: 50, nodig: 4, team: 'Oranje', uit: 'Kampioen van Europa met je land. Hoofdstuk 5 is uitgespeeld!', goud: 'Jullie zijn kampioen van Europa!',
+    rondes: [p(1, 'Zonneland', '#f2b705', .3, [2], ['duik', 'keep', 'diep', 'effect']), p(2, 'Sneeuwland', '#7cc4ff', .31, [0], ['stift', 'knal', 'keep', 'kop']), p(3, 'Bosland', '#2fa85a', .32, [1], ['hak', 'keep', 'knal', 'een2']), club('Halve finale', 'Bergland', '#d92f3f', .33, [0], ['duik', 'keep', 'lob', 'stift']), club('Finale', 'Kasteelland', '#24508f', .35, [1], ['knal', 'keep', 'omhaal', 'effect'])] },
+  wereld: { naam: 'Wereldkampioenschap', vanaf: 60, nodig: 4, team: 'Oranje', uit: 'Kampioen van de hele wereld! Hoofdstuk 6 is uitgespeeld!', goud: 'Jullie zijn wereldkampioen!',
+    rondes: [p(1, 'Palmenland', '#14806a', .31, [1], ['schijf', 'keep', 'hoek', 'kop']), p(2, 'Theeland', '#d92f3f', .32, [2], ['keep2', 'knal', 'diep', 'volley']), p(3, 'Woestijnland', '#e8b45c', .33, [0], ['hoek', 'keep', 'duik', 'effect']), club('Kwartfinale', 'Eilandenland', '#2f9be8', .33, [1], ['schijf', 'hak', 'keep', 'lob']), club('Halve finale', 'Sterrenland', '#24508f', .34, [0], ['keep2', 'hoek', 'omhaal', 'stift']), club('Finale', 'Sambaland', '#f7c81e', .36, [1], ['knal', 'keep', 'een2', 'effect'])] },
+  clubs: { naam: 'Wereldbeker voor clubs', vanaf: 70, uit: 'De beste club van de hele wereld! Hoofdstuk 7 is uitgespeeld!', goud: 'Jullie hebben de wereldbeker!',
+    rondes: [club('Achtste finale', 'Samba Sterren', '#f7c81e', .32, [1], ['lang', 'keep', 'schijf', 'kop']), club('Kwartfinale', 'Tijgers uit het Oosten', '#ff8a2a', .33, [0], ['hoek', 'keep2', 'lang', 'volley']), club('Halve finale', 'Woestijnvossen', '#c98a52', .35, [2], ['knal', 'effect', 'keep', 'duik']), club('Finale', 'Gouden Leeuwen', '#e39a10', .37, [0], ['lang', 'keep2', 'omhaal', 'stift'])] },
+  legende: { naam: 'Legendewedstrijd', vanaf: 80, uit: 'Je hebt het hele spel uitgespeeld!', goud: 'Jij bent een legende!',
+    rondes: [club('Halve finale', 'Sterren van Vroeger', '#8494b8', .34, [1], ['ver', 'keep3', 'hoek', 'hak']), club('Finale', 'Wereldsterren', '#35304a', .38, [0, 3], ['schijf', 'keep3', 'ver', 'omhaal'])] }
+};

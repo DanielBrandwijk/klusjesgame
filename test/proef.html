@@ -4,6 +4,7 @@
 // Opent spel.html of index.html met de nepdatabase. Bijvoorbeeld: proef.html?p=spel.html&w=paleis&punten=700&n=10&vlek=3
 (async () => {
   if (location.hostname !== 'localhost') return;
+  await Promise.all('spel.css js/spel.js js/figuur.js js/lijf.js js/turn3.js js/voetbal3.js js/shows.js js/kamers2.js js/kamers3.js js/kamers4.js js/kamers5.js js/kamers6.js js/kamers7.js js/kamers8.js js/teken.js js/maken.js js/keuzes.js js/spelregels.js js/gegevens.js test/speler.js test/bot.js js/catalogus3.js'.split(' ').map((f) => window.echt('../' + f, { cache: 'reload' }).catch(() => 0))); // altijd de nieuwste bestanden
   const q = new URLSearchParams(location.search), w = q.get('w') || 'paleis', N = NEP, tekst = await (await window.echt('../' + (q.get('p') || 'spel.html'))).text();
   const { CATALOGUS } = await import('../js/spelregels.js');
   N.rpc.kg_begin({ p_kind: 'k1', p_wereld: w }); N.kg_kinderen[0].begonnen = N.plus(N.V, -30);
@@ -13,6 +14,6 @@
   Object.assign(N.kg_spel[0], { beurten: +(q.get('b') || 8), inrichting: JSON.parse(q.get('inr') || '{}') });
   localStorage.setItem('klusjesgame.sessie', JSON.stringify({ token: 'nep', refresh: 'nep', tot: Date.now() + 36e5, id: 'u', mail: 'x' }));
   if ((q.get('p') || 'spel.html') === 'spel.html') localStorage.setItem('klusjesgame.speelstand', '"k1"');
-  document.open(); document.write(tekst.replace('<head>', '<head><base href="../"><script src="test/speler.js"></'+'script>')); document.close();
+  document.open(); document.write(tekst.replace('<head>', '<head><base href="../"><script src="test/speler.js"></'+'script><script src="test/bot.js"></'+'script>')); document.close();
 })();
 </script>
