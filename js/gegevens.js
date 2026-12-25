@@ -4,6 +4,18 @@ import { vandaag, plus } from './datum.js';
 import { stand } from './regels.js';
 import { teKiezen, vlekken } from './spelregels.js';
 
+// De hele stand als tekst, om te zien of er iets veranderd is.
+export const afdruk = (d) => JSON.stringify(d, (_, x) => (x instanceof Set ? [...x].sort() : x));
+// Kijkt steeds even of de andere telefoon iets veranderd heeft, zolang de app in beeld is.
+export function volg(kijk) {
+  let bezig = false;
+  setInterval(async () => {
+    if (bezig || document.hidden) return;
+    bezig = true;
+    try { await kijk(); } finally { bezig = false; }
+  }, 10000);
+}
+
 export async function haalAlles() {
   const v = vandaag(), vanaf = plus(v, -14);
   const [personen, kinderen, taken, dagen, regels, totalen, spel, keuzes, oefeningen] = await Promise.all([

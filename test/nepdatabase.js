@@ -13,7 +13,7 @@
     kg_begin({ p_kind, p_wereld }) {
       DB.kg_kinderen.push({ kind_id: p_kind, wereld: p_wereld, pauze: false, begonnen: V });
       DB.kg_spel.push({ kind_id: p_kind, beurten: 0, inrichting: {} });
-      [['Tanden poetsen, ochtend', 'dag', 10, 5], ['Schone kleren aan', 'dag', 10, 5], ['Bed opmaken', 'dag', 5, 2], ['Wc: doorspoelen en handen wassen', 'dag', 10, 5], ['Kleren opruimen: vies in de wasmand, schoon in de kast', 'dag', 5, 2], ['Tanden poetsen, avond', 'dag', 10, 5], ['Kamer opruimen', 'week', 20, 10], ['Kleren opvouwen', 'week', 20, 10], ['Tafel dekken', 'bonus', 10, 0], ['Tafel afruimen', 'bonus', 10, 0]]
+      [['Tanden poetsen, ochtend', 'dag', 10, 5], ['Schone kleren aan', 'dag', 10, 5], ['Bed opmaken', 'dag', 5, 2], ['Wc hygiëne', 'dag', 10, 5], ['Kleren opruimen: vies in de wasmand, schoon in de kast', 'dag', 5, 2], ['Tanden poetsen, avond', 'dag', 10, 5], ['Kamer opruimen', 'week', 20, 10], ['Kleren opvouwen', 'week', 20, 10], ['Tafel dekken', 'bonus', 10, 0], ['Tafel afruimen', 'bonus', 10, 0]]
         .forEach((t, i) => DB.kg_taken.push({ id: id(), kind_id: p_kind, naam: t[0], soort: t[1], plus: t[2], min: t[3], uiterlijk: 7, volgorde: i + 1, actief: true }));
     },
     kg_zet({ p_taak, p_datum, p_gedaan }) {

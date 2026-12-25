@@ -3,7 +3,7 @@ import * as api from './api.js';
 import { esc, meld, lees, bewaar } from './hulp.js';
 import { weekdag, dagNaam, WEEKDAGEN } from './datum.js';
 import { takenVan, goedTeMaken, luisteren } from './regels.js';
-import { haalAlles } from './gegevens.js';
+import { haalAlles, afdruk, volg } from './gegevens.js';
 import { figuur, uiterlijk } from './figuur.js';
 
 const scherm = document.getElementById('scherm');
@@ -12,6 +12,7 @@ const rustig = matchMedia('(prefers-reduced-motion: reduce)');
 let D = null;          // alle gegevens
 let rondje = null;     // lopend avondrondje
 let bezig = false;
+let keer = 0;          // telt elke handeling, zodat een oude stand nooit een nieuwe overschrijft
 let ouder = false;     // rekensom goed beantwoord
 const gekozenDag = {}; // per kind: vandaag of gisteren bekijken
 
@@ -228,6 +229,18 @@ function toon() {
 async function ververs() {
   try { await laad(); toon(); } catch (e) { fout(e); }
 }
+// Vanzelf bijwerken. Niet terwijl iemand iets invult of het avondrondje doet.
+const stoort = () => bezig || !D || !api.ingelogd() || vel.open || (rondje && !rondje.uitslag) || document.activeElement.matches('select');
+async function kijk() {
+  if (stoort()) return;
+  const n = keer;
+  try {
+    const nieuw = await haalAlles();
+    if (n !== keer || stoort() || afdruk(nieuw) === afdruk(D)) return;
+    D = nieuw;
+    if (!scherm.querySelector('form')) toon(); // de rekensom blijft staan
+  } catch (e) { if (e.uitgelogd) fout(e); }
+}
 function fout(e) {
   if (e.uitgelogd || !api.ingelogd()) { D = null; login(); return; }
   if (!D) scherm.innerHTML = `<section class="kaart welkom"><h1>Dat lukte niet</h1><p>${esc(e.message)}</p><button class="groot" data-doe="opnieuw">Opnieuw proberen</button></section>`;
@@ -236,7 +249,7 @@ function fout(e) {
 // Eén handeling tegelijk: opslaan, verversen, tonen.
 async function doe(werk, klaar) {
   if (bezig) return false;
-  bezig = true; document.body.classList.add('bezig');
+  bezig = true; keer++; document.body.classList.add('bezig');
   try { await werk(); await laad(); toon(); if (klaar) meld(klaar); return true; } catch (e) {
     fout(e);
     if (D && !e.offline) { try { await laad(); toon(); } catch (x) { /* oude stand blijft staan */ } }
@@ -319,6 +332,7 @@ document.addEventListener('visibilitychange', () => {
   tekenPoppen();
   if (api.ingelogd() && !bezig && !vel.open && !(rondje && !rondje.uitslag)) ververs();
 });
+volg(kijk);
 if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js').catch(() => { /* werkt ook zonder */ });
 
 if (api.ingelogd()) ververs(); else login();

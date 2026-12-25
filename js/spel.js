@@ -1,7 +1,7 @@
 // Het spel: paleiskamer, turnzaal en voetbalveld, met oefenbeurten, keuzes en vlekken.
 import * as api from './api.js';
 import { lees, meld } from './hulp.js';
-import { haalAlles } from './gegevens.js';
+import { haalAlles, afdruk, volg } from './gegevens.js';
 import { CATALOGUS, SLOTNAAM, opties, opSlot, juryCijfers, showMedaille, tussenstand, wedstrijd, strafserie } from './spelregels.js';
 import { HOUDING, mengH, zacht, heupHoogte, skelet, rolTabel, uitTabel, vloeiend, ZIJ } from './lijf.js';
 import { REEKS3, SPRONGEN3, eigenTruc, EIGEN } from './turn3.js';
@@ -1483,8 +1483,18 @@ function kaartjes(){
     S[n].draw(c,r.width,h)})
 }
 async function laad(){
-  await rij;const D=await haalAlles(),k=D.kids.find(x=>x.mee&&x.id===lees('speelstand'));if(!k){location.replace('./');return false}
-  if(gast)return false;const w=kid&&kid.wereld;kids=D.kids;kid=k;inr=k.inrichting;kleed();if(w!==kid.wereld)wisLagen();return true;
+  await rij;return neem(await haalAlles());
+}
+function neem(D){
+  const k=D.kids.find(x=>x.mee&&x.id===lees('speelstand'));if(!k){location.replace('./');return false}
+  if(gast)return false;gezien=afdruk(D);const w=kid&&kid.wereld;kids=D.kids;kid=k;inr=k.inrichting;kleed();if(w!==kid.wereld)wisLagen();return true;
+}
+/* vanzelf bijwerken, alleen op het beginscherm van het spel */
+const vrij=()=>kid&&!nu&&!gast&&!bezig&&!$('vel').open&&!$('menu').hidden;
+let gezien='';
+async function kijk(){
+  if(!vrij())return;const r=rij;
+  try{await r;const D=await haalAlles();if(r!==rij||!vrij())return;const a=afdruk(D);if(a===gezien)return;if(neem(D))toonMenu()}catch(e){if(e.uitgelogd)fout(e)}
 }
 async function ververs(){try{if(await laad()&&!nu&&!$('vel').open)toonMenu()}catch(e){fout(e)}}
 
@@ -1495,7 +1505,7 @@ doek.addEventListener('pointerup',e=>{if(nu&&e.isPrimary)nu.up(...plek(e))});
 doek.addEventListener('pointercancel',()=>{paleis.g=null;voetbal.veeg=null});
 addEventListener('keydown',e=>{if(nu&&$('uitslag').hidden&&$('keuze').hidden&&!e.repeat&&e.target===document.body)nu.toets(e.key)});
 addEventListener('resize',()=>{if(!kid)return;wisLagen();nu?maat():kaartjes()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&kid&&!nu)ververs()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&kid&&!nu)ververs()});volg(kijk);
 document.querySelectorAll('.kaart').forEach(k=>k.onclick=()=>{toon(600);ga(k.dataset.ga)});
 $('terug').onclick=$('weg').onclick=menu;$('weer').onclick=()=>nu.speel(nu.nr);$('kies').onclick=()=>nu.kies();$('dicht').onclick=menu;
 $('nieuw').onclick=kiesNieuw;$('spullen').onclick=spullen;$('taken').onclick=()=>location.replace('./');
