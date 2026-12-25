@@ -1,7 +1,7 @@
 // Draaien: node --test test/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CATALOGUS, SLOTNAAM, puntenVoor, strafserie, tussenstand, opties, teKiezen, vlekken, opSlot, juryCijfers, showMedaille, wedstrijd, sprongCijfers, strafStand, samenCijfers, tikWaarde, vangMedaille } from '../js/spelregels.js';
+import { CATALOGUS, SLOTNAAM, puntenVoor, strafserie, tussenstand, opties, teKiezen, vlekken, opSlot, juryCijfers, showMedaille, wedstrijd, sprongCijfers, strafStand, samenCijfers, tikWaarde, vangMedaille, ruimteVan, grensMet } from '../js/spelregels.js';
 import { voeten } from '../js/figuur.js';
 import { vangHouding, zwaai, GROND, SCHAAL, BAL } from '../js/samenwerk.js';
 import { stand } from '../js/regels.js';
@@ -126,4 +126,11 @@ test('overgooien: de handen houden de bal vast en de voeten staan op het gras', 
     assert.ok(Math.abs(Math.max(...voeten(h.b).map((p) => p[1])) * 0.68 * SCHAAL + h.heup - GROND) < 0.01, 'voeten op het gras');
   }
   const [a, b] = [zwaai(0.97), zwaai(1)]; assert.ok(b[1] < a[1], 'bij het loslaten gaat de bal omhoog');
+});
+test('moeilijkheid: gewoon blijft precies zoals het was', () => {
+  assert.deepEqual([{ moeilijk: 'gewoon' }, {}, null].map(ruimteVan), [1, 1, 1]);
+  assert.ok(ruimteVan({ moeilijk: 'makkelijk' }) > 1 && ruimteVan({ moeilijk: 'moeilijk' }) < 1);
+  assert.ok(Math.abs(grensMet(0.72, 1) - 0.72) < 1e-9);
+  assert.ok(grensMet(0.72, 1.4) < 0.72 && grensMet(0.72, 0.75) > 0.72);
+  for (const r of [0.75, 1, 1.4]) for (const g of [0.42, 0.55, 0.72, 0.82]) assert.ok(grensMet(g, r) > 0 && grensMet(g, r) < 0.95, 'altijd haalbaar');
 });

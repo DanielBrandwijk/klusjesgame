@@ -131,3 +131,24 @@ export function nieuweStickers(oud, nieuw) {
   return nieuw.flatMap((r) => r.stickers.filter((s) => s.keer > keer(oud, r.taak, s.n)).map((s) => ({ taak: r.taak, n: s.n })));
 }
 export const aantalStickers = (reeksen) => reeksen.reduce((a, r) => a + r.stickers.reduce((b, s) => b + s.keer, 0), 0);
+
+/* ---- speeltijd ---- */
+const OCHTEND = 6 * 60; // na 'niet meer spelen na' gaat het spel om zes uur weer open
+// Mag er nog gespeeld worden? minuut = minuten sinds middernacht, nu = tijdstip (voor extra tijd van papa of mama).
+// over = seconden tot het poppetje gaat slapen, of null zonder grens.
+export function speelruimte(k, minuut, nu = Date.now()) {
+  const [u, m = 0] = String(k.speel_tot || '').split(':').map(Number);
+  const klok = k.speel_tot ? (minuut < OCHTEND ? 0 : (u * 60 + m - minuut) * 60) : Infinity;
+  const tijd = k.speeltijd ? k.speeltijd * 60 - (k.gespeeld || 0) : Infinity;
+  const over = Math.max(Math.min(klok, tijd), k.extra_tot ? (new Date(k.extra_tot) - nu) / 1000 : 0, 0);
+  return { open: over > 0, over: Number.isFinite(over) ? Math.round(over) : null, reden: over > 0 ? '' : klok <= 0 ? 'laat' : 'tijd' };
+}
+
+/* ---- papa en mama doen mee ---- */
+// Welke eigen taken van een ouder zijn gedaan? Op de tribune zit wie alle dagtaken van vandaag af heeft.
+// Zonder dagtaken tellen de weektaken.
+export function ouderStand(taken, gedaan, vandaag) {
+  const week = maandagVan(vandaag), rij = taken.filter((t) => t.actief).map((t) => ({ ...t, gedaan: gedaan.some((x) => x.taak_id === t.id && x.periode === (t.soort === 'week' ? week : vandaag)) }));
+  const dag = rij.filter((t) => t.soort === 'dag'), telt = dag.length ? dag : rij;
+  return { taken: rij, klaar: telt.length > 0 && telt.every((t) => t.gedaan) };
+}

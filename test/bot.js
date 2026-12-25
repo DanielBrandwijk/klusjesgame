@@ -24,7 +24,7 @@
     if (L.knal && !(V.kr > .72 && V.kr < .84)) return;
     if (V.t < .5) return;
     const straks = (f, dt) => { const r = V.rt; V.rt += dt; const u = f(); V.rt = r; return u };
-    if (L.diep) { const T = straks(() => V.maatje(m), .32 + .7), D = straks(() => V.dek(m), .32 + .32); const x = T.x * (m.by - 450) / (m.by - T.y); if (D.every(d => Math.abs(d - x) > 36)) veeg(V, T.x, T.y); return }
+    if (L.diep) { const T = straks(() => V.maatje(m), .32 + .7), D = straks(() => V.dek(m), .32 + .32); const x = T.x * (m.by - 450) / (m.by - T.y); if (D.every(d => Math.abs(d - x) > 41)) veeg(V, T.x, T.y); return }
     if (so === 'pass' || V.een === 1) { const T = L.lang ? straks(() => V.maatje(m), .32 + 1.05) : V.maatje(m); return veeg(V, T.x, T.y) }
     const R = L.schijf ? straks(() => V.ring(m), .32 + .6) : V.ring(m); let X = R.x, Y = R.y;
     if (!L.ring && !L.muur && !L.lob) { X = -Math.sign(V.kx || V.hint) * m.gb * .36; if (L.straf) X = -V.hint * m.gb * .33; Y = m.top + m.gh * .6; if (L.straf && V.t < 1) return }

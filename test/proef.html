@@ -4,7 +4,7 @@
 // Opent spel.html of index.html met de nepdatabase. Bijvoorbeeld: proef.html?p=spel.html&w=paleis&punten=700&n=10&vlek=3
 (async () => {
   if (location.hostname !== 'localhost') return;
-  await Promise.all('spel.css js/spel.js js/figuur.js js/lijf.js js/turn3.js js/voetbal3.js js/shows.js js/kamers2.js js/kamers3.js js/kamers4.js js/kamers5.js js/teken.js js/maken.js js/spelregels.js js/gegevens.js js/app.js js/api.js js/regels.js js/plaatjes.js js/melding.js js/feest.js js/stem.js js/versie.js js/samen.js js/samenwerk.js js/album.js js/datum.js js/hulp.js js/groei.js js/race.js sw.js styles.css test/speler.js test/bot.js js/catalogus3.js'.split(' ').map((f) => window.echt('../' + f, { cache: 'reload' }).catch(() => 0))); // altijd de nieuwste bestanden
+  await Promise.all('spel.css js/spel.js js/figuur.js js/lijf.js js/turn3.js js/voetbal3.js js/shows.js js/kamers2.js js/kamers3.js js/kamers4.js js/kamers5.js js/teken.js js/maken.js js/spelregels.js js/gegevens.js js/app.js js/api.js js/regels.js js/plaatjes.js js/melding.js js/feest.js js/stem.js js/versie.js js/samen.js js/samenwerk.js js/album.js js/datum.js js/hulp.js js/groei.js js/race.js js/slapen.js js/ouders.js js/post.js js/kopie.js sw.js styles.css test/speler.js test/bot.js js/catalogus3.js'.split(' ').map((f) => window.echt('../' + f, { cache: 'reload' }).catch(() => 0))); // altijd de nieuwste bestanden
   const q = new URLSearchParams(location.search), w = q.get('w') || 'paleis', N = NEP, tekst = await (await window.echt('../' + (q.get('p') || 'spel.html'))).text();
   const { CATALOGUS } = await import('../js/spelregels.js');
   if (q.get('uur')) { const D = Intl.DateTimeFormat; Intl.DateTimeFormat = function (l, o) { return o && o.hour ? { format: () => q.get('uur') } : new D(l, o); }; } // tijd van de dag naspelen
@@ -22,6 +22,16 @@
   if (q.get('begonnen')) N.kg_kinderen.forEach((k) => { k.begonnen = N.plus(N.V, -q.get('begonnen')); });
   if (q.get('reeks')) { const [n1, n2 = 3] = q.get('reeks').split(',').map(Number), l = N.kg_taken.filter((x) => x.kind_id === 'k1' && x.soort === 'dag'); [[l[0], n1], [l[1], n2]].forEach(([x, n]) => { for (let i = n; i; i--) N.regel({ kind_id: 'k1', datum: N.plus(N.V, -i), periode: N.plus(N.V, -i), taak_id: x.id, soort: 'taak', uitkomst: 'ja', punten: 0 }); }); }
   (q.get('brief') || '').split(';').filter(Boolean).forEach((s, i) => { const [tekst, van = 'Mama'] = s.split('|'); N.kg_briefjes.push({ id: 'b' + i, kind_id: 'k1', tekst, van, gemaakt_op: new Date().toISOString(), gelezen_op: null }); });
+  // &moeilijk=makkelijk; &speeltijd=15; &tot=19:30; &gespeeld=600 (seconden); &ouders=1 (0 of 1: taken af); &post=2 (ongelezen tekeningen)
+  if (q.get('moeilijk')) N.kg_kinderen[0].moeilijk = q.get('moeilijk');
+  if (q.get('speeltijd')) N.kg_kinderen[0].speeltijd = +q.get('speeltijd');
+  if (q.get('tot')) N.kg_kinderen[0].speel_tot = q.get('tot') + ':00';
+  if (q.get('gespeeld')) N.tijd('k1').seconden = +q.get('gespeeld');
+  if (q.get('ouders')) {
+    N.kg_ouders.push({ ouder_id: 'o1', roepnaam: 'Papa', mee: true, uiterlijk: { haar: 'donker', kapsel: 'kort', trui: 'groen', extra: 'brilbaard' } }, { ouder_id: 'o2', roepnaam: 'Mama', mee: true, uiterlijk: { haar: 'blond', kapsel: 'staart', trui: 'paars' } });
+    for (const o of ['o1', 'o2']) [['Bed opmaken', 'bed', 'dag'], ['Telefoon weg tijdens het eten', 'telefoon', 'dag'], ['Samen een spelletje doen', 'dobbel', 'week']].forEach(([naam, plaatje, soort], i) => { const id = o + 't' + i; N.kg_oudertaken.push({ id, ouder_id: o, naam, plaatje, soort, volgorde: i, actief: true }); if (soort === 'dag' && (q.get('ouders') === '1' || (q.get('ouders') === 'half' && o === 'o1'))) N.kg_oudergedaan.push({ taak_id: id, periode: N.V, datum: N.V, kind_id: 'k1' }); });
+  }
+  for (let i = 0; i < +(q.get('post') || 0); i++) { const e = document.createElement('canvas'), c = e.getContext('2d'); e.width = e.height = 200; c.fillStyle = ['#ffd23f', '#7fd4fb'][i % 2]; c.fillRect(0, 0, 200, 200); N.kg_post.push({ id: 'p' + i, kind_id: 'k1', aan: i % 2 ? 'Mama' : null, beeld: e.toDataURL('image/jpeg'), gemaakt_op: new Date().toISOString(), gelezen_op: null }); }
   Object.assign(N.kg_spel[0], { beurten: +(q.get('b') || 8), inrichting: JSON.parse(q.get('inr') || '{}') });
   localStorage.setItem('klusjesgame.sessie', JSON.stringify({ token: 'nep', refresh: 'nep', tot: Date.now() + 36e5, id: 'u', mail: 'x' }));
   if ((q.get('p') || 'spel.html') === 'spel.html') localStorage.setItem('klusjesgame.speelstand', '"k1"');

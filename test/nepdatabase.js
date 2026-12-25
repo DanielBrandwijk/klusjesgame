@@ -5,13 +5,15 @@
   const plus = (s, n) => { const d = new Date(s + 'T12:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const wd = (s) => ((new Date(s + 'T12:00Z').getUTCDay() + 6) % 7) + 1, ma = (s) => plus(s, 1 - wd(s));
   let nr = 0; const id = () => 'id' + ++nr;
-  const DB = window.NEP = { V, plus, gp_personen: [{ id: 'k1', naam: 'Kind Een', volgorde: 1 }, { id: 'k2', naam: 'Kind Twee', volgorde: 2 }], kg_kinderen: [], kg_taken: [], kg_dagen: [], kg_regels: [], kg_spel: [], kg_keuzes: [], kg_oefeningen: [], kg_samen: [], kg_push: [], kg_pauzes: [], kg_fotos: [], kg_briefjes: [], kg_groei: [], pin: null, uit: false, log: [] };
+  const DB = window.NEP = { V, plus, gp_personen: [{ id: 'k1', naam: 'Kind Een', soort: 'kind', volgorde: 3 }, { id: 'k2', naam: 'Kind Twee', soort: 'kind', volgorde: 4 }, { id: 'o1', naam: 'Ouder Een', soort: 'ouder', volgorde: 1 }, { id: 'o2', naam: 'Ouder Twee', soort: 'ouder', volgorde: 2 }], kg_kinderen: [], kg_taken: [], kg_dagen: [], kg_regels: [], kg_spel: [], kg_keuzes: [], kg_oefeningen: [], kg_samen: [], kg_push: [], kg_pauzes: [], kg_fotos: [], kg_briefjes: [], kg_groei: [], kg_speeltijd: [], kg_ouders: [], kg_oudertaken: [], kg_oudergedaan: [], kg_post: [], pin: null, uit: false, log: [] };
   const stop = (t) => { throw new Error(t); };
   const regel = (r) => DB.kg_regels.push({ id: id(), periode: null, taak_id: null, gemaakt_op: String(nr).padStart(6, '0'), ...r });
   DB.regel = regel;
+  const tijd = (k) => { let r = DB.kg_speeltijd.find((x) => x.kind_id === k && x.datum === V); if (!r) DB.kg_speeltijd.push(r = { kind_id: k, datum: V, seconden: 0, extra_tot: null }); return r; };
+  DB.tijd = tijd;
   const RPC = {
     kg_begin({ p_kind, p_wereld }) {
-      DB.kg_kinderen.push({ kind_id: p_kind, wereld: p_wereld, pauze: false, begonnen: V });
+      DB.kg_kinderen.push({ kind_id: p_kind, wereld: p_wereld, pauze: false, begonnen: V, moeilijk: 'gewoon', speeltijd: null, speel_tot: null });
       DB.kg_spel.push({ kind_id: p_kind, beurten: 0, inrichting: {} });
       [['Tanden poetsen, ochtend', 'dag', 10, 5, 1, 'Doe een beetje tandpasta op je borstel.\nPoets twee minuten: binnenkant, buitenkant en bovenkant.\nSpuug uit en spoel je borstel schoon.'], ['Schone kleren aan', 'dag', 10, 5, 1, 'Trek een schone onderbroek en schone sokken aan.\nTrek een schoon shirt en een broek of rok aan.'], ['Bed opmaken', 'dag', 5, 2, 1, 'Leg je kussen recht.\nTrek je dekbed glad.'], ['Wc hygiëne', 'dag', 10, 5, 0, 'Veeg goed af, tot het papier schoon is.\nSpoel door en kijk of de wc schoon is.\nWas je handen met zeep en droog ze af.'], ['Kleren opruimen: vies in de wasmand, schoon in de kast', 'dag', 5, 2], ['Tanden poetsen, avond', 'dag', 10, 5], ['Kamer opruimen', 'week', 20, 10], ['Kleren opvouwen', 'week', 20, 10], ['Tafel dekken', 'bonus', 10, 0], ['Tafel afruimen', 'bonus', 10, 0]]
         .forEach((t, i) => DB.kg_taken.push({ id: id(), kind_id: p_kind, naam: t[0], soort: t[1], plus: t[2], min: t[3], ochtend: !!t[4], uitleg: t[5] || null, uiterlijk: 7, volgorde: i + 1, actief: true }));
@@ -46,6 +48,9 @@
       }
       return uit;
     },
+    kg_speel({ p_kind, p_seconden }) { const r = tijd(p_kind); return r.seconden += Math.min(3600, p_seconden); },
+    kg_speel_extra({ p_kind, p_minuten }) { const r = tijd(p_kind); return r.extra_tot = new Date(Math.max(Date.now(), r.extra_tot ? new Date(r.extra_tot) : 0) + p_minuten * 6e4).toISOString(); },
+    kg_ouder_vink({ p_taak, p_kind, p_gedaan }) { const t = DB.kg_oudertaken.find((x) => x.id === p_taak), per = t.soort === 'week' ? ma(V) : V; DB.kg_oudergedaan = DB.kg_oudergedaan.filter((x) => x.taak_id !== p_taak || x.periode !== per); if (p_gedaan) DB.kg_oudergedaan.push({ taak_id: p_taak, periode: per, datum: V, kind_id: p_kind }); },
     kg_pin_stand() { return DB.pin !== null; },
     kg_pin_klopt({ p_pin }) { return DB.pin === null ? 'geen' : DB.pin === p_pin ? 'ja' : 'nee'; },
     kg_pin_zet({ p_nieuw, p_oud }) { if (DB.pin !== null && DB.pin !== p_oud && !DB.versIngelogd) return 'nee'; DB.pin = p_nieuw; return 'ja'; }
@@ -61,12 +66,16 @@
     if (pad.includes('/rpc/')) { try { return klaar(JSON.parse(JSON.stringify(RPC[naam](body) ?? null))); } catch (e) { return klaar({ message: e.message }, 400); } }
     const eq = [...url.searchParams].filter(([k, v]) => v.startsWith('eq.') && k !== 'soort').map(([k, v]) => [k, v.slice(3)]), past = (r) => eq.every(([k, v]) => r[k] === v);
     if (m === 'POST' && naam === 'kg_groei') DB.kg_groei = DB.kg_groei.filter((x) => x.kind_id !== body.kind_id || x.stap !== body.stap);
+    if (m === 'POST' && naam === 'kg_ouders') DB.kg_ouders = DB.kg_ouders.filter((x) => x.ouder_id !== body.ouder_id);
+    if (m === 'POST' && naam === 'kg_post' && DB.kg_post.filter((x) => x.kind_id === body.kind_id).length >= 10) return klaar({ message: 'Je hebt vandaag al 10 keer post gestuurd. Morgen mag het weer.' }, 400);
     if (m === 'POST') { const r = { id: id(), actief: true, gemaakt_op: new Date().toISOString(), ...body }; DB[naam].push(r); return klaar([r]); }
     if (m === 'PATCH') { const l = DB[naam].filter(past);
       if (naam === 'kg_kinderen' && 'pauze' in body) for (const r of l) if (body.pauze !== r.pauze) { if (body.pauze) DB.kg_pauzes.push({ kind_id: r.kind_id, van: V, tot: null }); else { DB.kg_pauzes = DB.kg_pauzes.filter((x) => x.kind_id !== r.kind_id || x.tot || x.van < V); DB.kg_pauzes.forEach((x) => { if (x.kind_id === r.kind_id && !x.tot) x.tot = plus(V, -1); }); } } l.forEach((r) => Object.assign(r, body)); return klaar(l); }
     if (m === 'DELETE') { const l = DB[naam].filter(past); DB[naam] = DB[naam].filter((r) => !past(r)); return klaar(l); }
     const leeg = [...url.searchParams].filter(([, v]) => v === 'is.null' || v === 'not.is.null');
-    return klaar(naam === 'kg_fotos' || naam === 'kg_briefjes' ? DB[naam].filter((r) => past(r) && leeg.every(([k, v]) => (r[k] == null) === (v === 'is.null'))) : DB[naam]);
+    const alles = DB[naam].filter((r) => (['kg_fotos', 'kg_briefjes', 'kg_post', 'kg_speeltijd'].includes(naam) ? past(r) : 1) && leeg.every(([k, v]) => (r[k] == null) === (v === 'is.null')) && (naam !== 'kg_oudertaken' || !url.searchParams.get('actief') || r.actief) && (naam !== 'kg_oudergedaan' || !url.searchParams.get('periode') || r.periode >= url.searchParams.get('periode').slice(4)));
+    const van = +(url.searchParams.get('offset') || 0), aantal = +(url.searchParams.get('limit') || 1000);
+    return klaar(alles.slice(van, van + aantal));
   };
   DB.rpc = RPC;
 })();

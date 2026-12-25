@@ -137,6 +137,7 @@ export function samenspel({ voetbal, turn, turner, PAK, SPRONGEN, straf, beker, 
   return {
     duoV, duoT, turnpak,
     spelers(l) { wie = l; },
+    beurt: () => wie[nu()], // wie er nu schiet of springt; elk kind houdt de eigen moeilijkheid
     // plaatje op de kaart in het menu
     kaart(c, w, h, l) {
       const P = pen(c), g = c.createLinearGradient(0, 0, 0, h * 0.62); g.addColorStop(0, '#5cbcf2'); g.addColorStop(1, '#d8f3ff'); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = K.gras; c.fillRect(0, h * 0.62, w, h);

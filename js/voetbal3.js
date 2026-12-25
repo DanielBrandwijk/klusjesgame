@@ -1,6 +1,7 @@
 // Voetbaloefeningen vanaf hoofdstuk 3: keepen, bal afpakken, rondo, voettennis, freestyle en nieuwe trucs met de bal.
 // spel.js geeft mee wat hier nodig is (O): het kind, geluid, tekenhulpjes en de maten van het veld.
 import { klem, mix, K, licht, donker, rh, pen, figuur } from './figuur.js';
+import { grensMet } from './spelregels.js';
 const { sin, cos, abs, min, max, random, hypot, PI } = Math;
 const zacht = k => { k = klem(k, 0, 1); return k * k * (3 - 2 * k) };
 
@@ -44,7 +45,7 @@ const DEEL = [['Voet', 52, 520, { b: [.95, -.35, -.06, 0], a: [.75, .35, -.75, -
 export const truc3 = O => {
   const { toon, tip, juich, feest, rond, grond, diepte } = O, tegen = () => O.ik.shirt === '#d92f3f' ? '#2277dd' : '#d92f3f';
   const man = (nr = '4', shirt = tegen(), extra) => ({ huid: K.huid2, haar: '#34204a', kapsel: 'kort', shirt, kous: shirt, broek: '#24407c', schoen: '#34204a', nr, ...extra });
-  const ring = (c, x, y, r, rest, goed) => { const d = rest !== undefined && abs(rest) < .1 || goed; c.lineWidth = 4; c.strokeStyle = '#ffffffcc'; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); if (rest === undefined && !goed) return; c.lineWidth = d ? 10 : 7; c.strokeStyle = d ? '#2f9e44' : '#ff922b'; c.beginPath(); c.arc(x, y, r + 95 * klem((rest || 0) / 1, 0, 1), 0, 7); c.stroke() };
+  const ring = (c, x, y, r, rest, goed) => { const d = rest !== undefined && abs(rest) < .1 * O.ruimte() || goed; c.lineWidth = 4; c.strokeStyle = '#ffffffcc'; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); if (rest === undefined && !goed) return; c.lineWidth = d ? 10 : 7; c.strokeStyle = d ? '#2f9e44' : '#ff922b'; c.beginPath(); c.arc(x, y, r + 95 * klem((rest || 0) / 1, 0, 1), 0, 7); c.stroke() };
   return {
     /* hoeveel ballen heeft dit stukje, en wat is het waard */
     tot() { return this.les.max || 5 },
@@ -65,7 +66,7 @@ export const truc3 = O => {
       const q = this.kp; q.t += dt; const bx = q.u * m.gb, by = m.top + q.v * m.gh; if (q.t - dt < q.wacht && q.t >= q.wacht) toon(130, .12, 0, 'square');
       if (q.tik) q.x = mix(q.x, klem(q.tik.x, -m.gb * .42, m.gb * .42), min(1, dt * 9));
       if (!q.uit && q.t >= q.wacht + q.F) {
-        const T = q.tik, r = m.gb * (.115 + .012 * O.kracht('keep')), d = T ? hypot(T.x - bx, (T.y - by) * .8) : 1e3, vroeg = T ? q.wacht + q.F - T.t : 0, pt = !T || vroeg < .1 || d > r * 1.9 ? 0 : d < r && vroeg > .22 ? 3 : 1;
+        const T = q.tik, z = O.ruimte(), r = m.gb * (.115 + .012 * O.kracht('keep')) * z, d = T ? hypot(T.x - bx, (T.y - by) * .8) : 1e3, vroeg = T ? q.wacht + q.F - T.t : 0, pt = !T || vroeg < .1 || d > r * 1.9 ? 0 : d < r && vroeg > .22 / z ? 3 : 1;
         if (pt && this.les.dubbel && !q.bal2) { q.bal2 = 1; q.eerste = pt; juich(); this.oord = 'Nog een!'; this.t = 0; tip('Pas op, er komt nog een bal!'); this.nieuwSchot(-q.k); return }
         q.bal2 = 0; q.uit = { pt }; this.schot = { x: bx, y: by, af: pt ? 'red' : 'in', keep: 1 }; const punten = q.eerste ? min(pt, q.eerste) : pt; q.eerste = 0;
         this.oord = pt === 3 ? 'Gepakt!' : pt ? 'Net aan!' : 'Tegengoal!'; if (this.T) { if (!pt) this.T.tegen++; this.uit.push(pt ? null : 0) } else { this.uit.push(punten); this.score += punten }
@@ -74,7 +75,7 @@ export const truc3 = O => {
     },
     tekenKeep(c, P, m) {
       const q = this.kp, na = this.fase === 'na', ks = m.gb / 440 * 1.18, bx = q.u * m.gb, by = m.top + q.v * m.gh, vlucht = klem((q.t - q.wacht) / q.F, 0, 1), T = q.tik, k = T ? zacht((q.t - T.t) / .26 + (na ? 1 : 0)) : 0;
-      if (!na && q.t > q.wacht - .05) { const e = q.wacht + q.F - q.t; ring(c, bx, by, m.gb * .1, e, T && e < .1) }
+      if (!na && q.t > q.wacht - .05) { const e = q.wacht + q.F - q.t; ring(c, bx, by, m.gb * .1 * O.ruimte(), e, T && e < .1) }
       /* jij staat in het doel */
       const zij = T ? klem((T.x - q.x0) / (m.gb * .3), -1.2, 1.2) : 0, hoog = T ? klem((m.g - T.y) / m.gh, 0, 1) : 0, look = { ...O.ik, lang: 1, shirt: O.keeper().shirt, broek: O.keeper().broek, hand: O.ik.hand || '#ffffff', strepen: 0, patroon: 0 }, w = sin(this.klok * 6) * .08;
       let h = { a: [1.2 + w, .5, -1.2 - w, -.5], b: [.32, -.3, -.32, .3] }, y = m.g + 7; if (T) { h = abs(zij) > .35 ? { rot: Math.sign(zij) * mix(.5, 1.2, abs(zij)) * k * (1 - hoog * .35), a: [2.5, .3, -2.5, -.3], b: [.25, -.2, -.25, .1] } : { a: [2.6, .2, -2.6, -.2], b: [.2, -.2, -.2, .2] }; y -= k * hoog * m.gh * .42 }
@@ -91,7 +92,7 @@ export const truc3 = O => {
     /* ================= bal afpakken ================= */
     beginPak() { this.pk = { z: 3.4, t: 0, v: 2.6 + .3 * this.n, uit: null } },
     openPak() { const q = this.pk; return abs(sin(q.t * q.v)) },
-    tikPak() { const q = this.pk; if (q.uit || this.klaar) return; if (q.z > .8) { tip('Laat hem eerst dichterbij komen'); return } const o = this.openPak(); this.pakKlaar(o > .82 - .05 * O.kracht('controle') ? 3 : o > .55 ? 1 : 0) },
+    tikPak() { const q = this.pk; if (q.uit || this.klaar) return; if (q.z > .8) { tip('Laat hem eerst dichterbij komen'); return } const o = this.openPak(), z = O.ruimte(); this.pakKlaar(o > grensMet(.82, z) - .05 * O.kracht('controle') ? 3 : o > grensMet(.55, z) ? 1 : 0) },
     pakKlaar(pt, te) { const q = this.pk; q.uit = { t: 0, pt, x: sin(q.t * q.v) }; this.uit.push(pt); this.score += pt; this.oord = pt === 3 ? 'Afgepakt!' : pt ? 'Net aan!' : 'Voorbij!'; this.t = 0; tip(pt === 3 ? '3 sterren erbij' : pt ? '1 ster, wacht tot de bal nog verder weg is' : te || 'De bal was dicht bij zijn voet'); if (pt) { juich(); feest(0, 430, pt === 3 ? 50 : 20) } else toon(200, .3) },
     updPak(dt) {
       const q = this.pk, U = q.uit; if (this.klaar) return; q.t += U ? 0 : dt; if (!U) { if (q.z > .75) q.z -= dt * 1.5; if (q.t > 9) this.pakKlaar(0, this.les.tip); return }
@@ -106,14 +107,14 @@ export const truc3 = O => {
       const ball = () => { P.grond(bx, by + br * .8, br, br * .28); this.bal(c, bx, by, br, zw * 3) };
       const ik = () => { const s = raak ? sin(PI * klem(t / .5, 0, 1)) : 0, kant = zw < 0 ? -1 : 1; P.grond(px, 632, 38, 8); figuur(c, px, 630, 1.42, { id: 'speler', look: O.ik, rug: 1, kijk: kant, houding: { rot: -s * .2, oeps: U && !raak, blij: raak && t > .6, b: s ? [.2 + s * 1.05, -.1, -.35 * s, -.5 * s] : [.32, -.45, -.32, .3], a: [1 + w * .1, .4, -1 - w * .1, -.4] } }) };
       if (langs) { ik(); ball(); tg() } else { tg(); if (raak && t > .5) { ik(); ball() } else { ball(); ik() } }
-      if (!U && z <= .8) ring(c, bx, by, 27 * k, undefined, o > .82);
+      if (!U && z <= .8) ring(c, bx, by, 27 * k, undefined, o > grensMet(.82, O.ruimte()));
       this.stippen(c);
     },
 
     /* ================= rondo ================= */
     RP: [[-.38, 520], [.38, 520], [-.25, 388], [.25, 388]],
     beginRondo() { this.ro = { n: 0, t: 0, fase: 'kies', vrij: 0, dek: [], van: [[-90, 480], [90, 480], [0, 440]] }; this.nieuweRondo() },
-    nieuweRondo() { const q = this.ro, l = [0, 1, 2, 3].filter(i => i !== q.laatst); q.dek = [0, 1, 2, 3].sort(() => random() - .5).slice(0, this.les.ster ? 3 : 2); if (q.laatst !== undefined && !l.some(i => !q.dek.includes(i))) q.dek[0] = q.laatst; q.fase = 'kies'; q.t = 0; q.duur = (this.les.ster ? 2.6 : 3) - .1 * q.n; q.druk = this.klok },
+    nieuweRondo() { const q = this.ro, l = [0, 1, 2, 3].filter(i => i !== q.laatst); q.dek = [0, 1, 2, 3].sort(() => random() - .5).slice(0, this.les.ster ? 3 : 2); if (q.laatst !== undefined && !l.some(i => !q.dek.includes(i))) q.dek[0] = q.laatst; q.fase = 'kies'; q.t = 0; q.duur = max(1.5, ((this.les.ster ? 2.6 : 3) - .1 * q.n) * O.ruimte()); q.druk = this.klok },
     plekRondo(i, m) { const p = this.RP[i]; return [p[0] * min(m.vb, 520), p[1]] },
     tikRondo(X, Y, m) {
       const q = this.ro; if (q.fase !== 'kies' || this.klaar) return; let b = -1, d = 75; for (let i = 0; i < 4; i++) { const p = this.plekRondo(i, m), e = hypot(X - p[0], Y - (p[1] - 45)); if (e < d) { d = e; b = i } } if (b < 0) return; q.naar = b; q.goed = !q.dek.includes(b); q.fase = 'pass'; q.t = 0; toon(150, .1, 0, 'square');
@@ -141,8 +142,8 @@ export const truc3 = O => {
     updTennis(dt, W, H) {
       const q = this.te, m = this.maat(W, H), b = min(m.vb * .4, 200); if (this.klaar) return; q.t += dt; const o = this.px; this.px = mix(this.px, klem(this.doelx, -b, b), min(1, dt * 8)); this.loopt_ = abs(this.px - o) > .6;
       if (this.t > .7) this.oord = '';
-      if (!q.terug && q.t >= q.T) { const raak = abs(this.px - q.naar * b) < 46 + 5 * O.kracht('controle'), pt = raak ? 1 : 0; this.uit.push(pt); this.score += pt; q.n++; this.t = 0; this.oord = raak ? ['Terug!', 'Mooi!', 'Hop!'][q.n % 3] : 'Mis!'; toon(raak ? 480 + q.n * 35 : 190, .18); q.terug = raak ? 1 : 2; q.t = 0 }
-      else if (q.terug && q.t > (q.terug === 1 ? .95 : .8)) { if (q.n >= 10) { const g = this.score; if (g > 5) feest(0, 300); return this.einde(g >= 9 ? 3 : g >= 6 ? 2 : 1, `${g} van de 10 ballen terug`, g >= 9 ? 'Jij haalt elke bal!' : 'Ga vast naar het gele rondje toe.', g / 10) } const van = random() * 1.4 - .7; q.van = van; q.naar = klem(q.naar + (random() < .5 ? -1 : 1) * (.7 + random() * .5), -.9, .9); if (abs(q.naar - this.px / b) < .35) q.naar = -q.naar || .6; q.terug = 0; q.t = 0; q.T = max(1.15, 1.75 - .06 * q.n) }
+      if (!q.terug && q.t >= q.T) { const raak = abs(this.px - q.naar * b) < (46 + 5 * O.kracht('controle')) * min(1.1, O.ruimte()), pt = raak ? 1 : 0; this.uit.push(pt); this.score += pt; q.n++; this.t = 0; this.oord = raak ? ['Terug!', 'Mooi!', 'Hop!'][q.n % 3] : 'Mis!'; toon(raak ? 480 + q.n * 35 : 190, .18); q.terug = raak ? 1 : 2; q.t = 0 }
+      else if (q.terug && q.t > (q.terug === 1 ? .95 : .8)) { if (q.n >= 10) { const g = this.score; if (g > 5) feest(0, 300); return this.einde(g >= 9 ? 3 : g >= 6 ? 2 : 1, `${g} van de 10 ballen terug`, g >= 9 ? 'Jij haalt elke bal!' : 'Ga vast naar het gele rondje toe.', g / 10) } const van = random() * 1.4 - .7; q.van = van; q.naar = klem(q.naar + (random() < .5 ? -1 : 1) * (.7 + random() * .5), -.9, .9); if (abs(q.naar - this.px / b) < .35) q.naar = -q.naar || .6; q.terug = 0; q.t = 0; q.T = max(1.15, 1.75 - .06 * q.n) * klem(O.ruimte(), .85, 1.3) }
     },
     tekenTennis(c, P, m) {
       const q = this.te, b = min(m.vb * .4, 200), w = sin(this.klok * 11), ver = 408, xv = q.van * b * .8; const vx = q.terug ? q.naar * b * .7 : xv; this.tx = mix(this.tx || 0, q.terug === 1 ? vx : xv, .1);
@@ -157,7 +158,7 @@ export const truc3 = O => {
     /* ================= freestyle: nadoen ================= */
     beginSimon() { this.si = { n: 0 }; this.nieuweSimon(); this.simonKnoppen() },
     simonKnoppen() { O.zetKnoppen(DEEL.map((d, i) => [d[0], () => this.tikSimon(i), false, 'kwart'])) },
-    nieuweSimon() { const q = this.si, l = [2, 3, 3, 4, 5][q.n]; q.rij = []; while (q.rij.length < l) { const i = Math.floor(random() * 4); if (i !== q.rij.at(-1)) q.rij.push(i) } Object.assign(q, { fase: 'kijk', i: 0, t: -.6, bal: 0, van: 0, naar: q.rij[0] }) },
+    nieuweSimon() { const q = this.si, l = max(2, [2, 3, 3, 4, 5][q.n] + (O.ruimte() < 1 ? 1 : O.ruimte() > 1 ? -1 : 0)); q.rij = []; while (q.rij.length < l) { const i = Math.floor(random() * 4); if (i !== q.rij.at(-1)) q.rij.push(i) } Object.assign(q, { fase: 'kijk', i: 0, t: -.6, bal: 0, van: 0, naar: q.rij[0] }) },
     tikSimon(i) {
       const q = this.si; if (this.klaar || nietKlaar(q)) return; q.van = q.naar; q.naar = i; q.t = 0; const goed = q.rij[q.i] === i; toon([392, 494, 587, 784][i], .2);
       if (!goed) { this.uit.push(0); this.oord = 'Oeps!'; toon(200, .3, .1); q.fase = 'klaar'; tip('Het was: ' + q.rij.map(k => DEEL[k][0].toLowerCase()).join(', ')) } else if (++q.i === q.rij.length) { this.uit.push(3); this.score += 3; this.oord = 'Knap!'; juich(); feest(0, 330, 40); q.fase = 'klaar' }

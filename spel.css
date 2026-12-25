@@ -38,7 +38,7 @@ h1{font-size:clamp(34px,8vw,50px);line-height:1.05;font-weight:800;margin:0 0 18
 .voortgang{height:20px;padding:3px;margin-top:4px;background:#34204a26;border-radius:10px}
 #vol{display:block;height:100%;min-width:14px;background:linear-gradient(#ffe489,#ffb91f);border-radius:7px}
 #punten{margin:2px 0 10px;font-weight:700}
-#vlek{margin:0 0 12px;padding:10px 14px;font-weight:700;background:#fff;border-radius:16px}
+#vlek,#rust{margin:0 0 12px;padding:10px 14px;font-weight:700;background:#fff;border-radius:16px}
 .rij{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
 #beurten{flex:1 1 180px;font-weight:700}
 .rij #nieuw{flex:1 0 100%;min-height:58px;font-size:21px;font-weight:800;background:var(--geel);box-shadow:0 4px 0 #c98a00;border-radius:29px}
@@ -119,3 +119,21 @@ h1{font-size:clamp(34px,8vw,50px);line-height:1.05;font-weight:800;margin:0 0 18
 .plakrij{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:6px;margin-top:8px}
 .plakrij span{text-align:center}.plakrij .sticker{display:block;width:100%;max-width:92px;margin:auto}.plakrij i{font-style:normal;font-size:14px;font-weight:700}
 .antwoorden h3{margin:6px 0 0}
+
+/* slapen, papa en mama, post */
+#kaarten.slaapt .kaart:not([data-ga=race]) canvas{opacity:.35}
+.stempel{display:grid;place-items:center;width:56px;height:56px;padding:0;border-radius:18px;background:#f4ecf8}
+.stempel canvas{width:46px;height:46px}
+.stempel[aria-pressed=true]{box-shadow:0 0 0 4px #1f7f42;background:#e1f6e2}
+.verfrij+.verfrij{margin-top:12px}
+#vel .verfrij+canvas.verf{margin-top:10px}
+@media (max-height:480px){#vel canvas.verf{width:min(100%,64vh);margin-inline:auto}} /* naast het vel blijft ruimte om te schuiven */
+.groot-mens{margin-bottom:14px;padding:12px 14px 14px;background:#f4ecf8;border-radius:22px}
+.groot-mens>div{display:flex;align-items:center;gap:10px}
+.groot-mens canvas{width:84px;height:100px;flex:none}
+.groot-mens b{font-size:22px;font-weight:800;line-height:1.1}.groot-mens div span{display:block;font-weight:700}
+.groot-mens button{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;margin-top:8px;padding:6px 14px;text-align:left;font-weight:700;background:#fff;border-radius:18px}
+.groot-mens button span{flex:1}
+.groot-mens .plaatje{width:38px;height:38px;flex:none}
+.groot-mens i{display:grid;place-items:center;width:34px;height:34px;flex:none;border:3px solid #b9a8c9;border-radius:50%;font-style:normal;font-weight:800;color:#fff}
+.groot-mens [aria-pressed=true]{background:#e1f6e2}.groot-mens [aria-pressed=true] i{background:#1f7f42;border-color:#1f7f42}

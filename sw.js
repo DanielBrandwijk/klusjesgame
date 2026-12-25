@@ -1,11 +1,12 @@
 // Zorgt dat de app installeerbaar is en ook zonder internet opent.
-const CACHE = 'klusjesgame-v10';
+const CACHE = 'klusjesgame-v11';
 const BESTANDEN = [
   './', './index.html', './styles.css', './spel.html', './spel.css', './config.js', './manifest.webmanifest',
   './js/app.js', './js/api.js', './js/hulp.js', './js/datum.js', './js/regels.js', './js/figuur.js',
   './js/gegevens.js', './js/spelregels.js', './js/spel.js', './js/kamers2.js',
   './js/lijf.js', './js/turn3.js', './js/shows.js', './js/voetbal3.js', './js/teken.js', './js/kamers3.js', './js/kamers4.js', './js/kamers5.js', './js/catalogus3.js', './js/maken.js', './js/plaatjes.js', './js/melding.js', './js/feest.js',
   './js/stem.js', './js/versie.js', './js/samen.js', './js/samenwerk.js', './js/album.js', './js/groei.js', './js/race.js',
+  './js/slapen.js', './js/ouders.js', './js/post.js', './js/kopie.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'
 ];
 

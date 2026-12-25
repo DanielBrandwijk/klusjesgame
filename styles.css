@@ -211,3 +211,19 @@ dialog h2 { margin-top: 0; }
 .kaart > button[data-doe="race"], .kaart > button[data-doe="brief"], .zomoet > button { width: 100%; }
 .zomoet > button { margin-bottom: 10px; }
 .log small { margin-top: 2px; }
+
+/* post, papa en mama, speeltijd */
+.kaart > button[data-doe="postalles"], .kaart > button[data-doe="langer"], .kaart > button[data-doe="kopie"] { width: 100%; }
+.kaart > button[data-doe="postalles"] { margin-top: 10px; }
+.kaart.post { border: 4px dashed #e23a78; }
+.postkaart { margin: 0 0 16px; text-align: center; }
+.postkaart img { display: block; width: 100%; height: auto; border: 1px solid var(--rand); border-radius: 14px; }
+.postkaart figcaption { margin: 6px 0; font-weight: 700; }
+.mens { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.mens canvas.pop { width: 76px; height: 92px; }
+.mens h3 { flex: 1; margin: 0; font-size: 20px; }
+.groten .plaatje { width: 34px; height: 34px; }
+.groten li b { white-space: nowrap; }
+.voorbeeld { display: block; width: 180px; height: 150px; margin: 0 auto 8px; }
+.keuzes { align-items: end; margin-top: 14px; }
+.keuzes .veld { min-width: 0; }

@@ -192,6 +192,12 @@ export function strafStand(a, b, n = 5, extra = 3) {
 }
 export const showMedaille = (gemiddeld) => (gemiddeld >= 9 ? 3 : gemiddeld >= 7.5 ? 2 : 1);
 
+/* ---- hoe moeilijk het spel is; ouders kiezen dat per kind ---- */
+// Hoeveel speling een kind krijgt bij tikken, mikken en ontwijken. 1 = gewoon.
+export const ruimteVan = (k) => ({ makkelijk: 1.4, moeilijk: 0.75 })[k && k.moeilijk] || 1;
+// Een grens tussen 0 en 1 (hoger is moeilijker) met die speling.
+export const grensMet = (grens, ruimte) => 1 - (1 - grens) * ruimte;
+
 /* ---- samenwerken: één uitslag voor allebei, dus niemand verliest ---- */
 // Tik of vangst: 3 = precies, 2 = goed, 1 = net te vroeg of te laat, 0 = mis. ruim = hoeveel speling er is.
 export const tikWaarde = (verschil, ruim = 1) => { const a = Math.abs(verschil) / ruim; return a < 0.09 ? 3 : a < 0.17 ? 2 : a < 0.27 ? 1 : 0; };

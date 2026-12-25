@@ -22,13 +22,18 @@ Taken afvinken, avondrondje en levels. Gewone HTML/CSS/JS met Supabase voor inlo
 - `js/groei.js`: ideeën voor moeilijkere taken. Elk half jaar na de start stelt de app er een voor; het antwoord staat in `kg_groei`.
 - Briefjes van papa of mama: `kg_briefjes`. Ze liggen in de eigen kamer (`BRIEF` in `spel.js`) en staan na het lezen in het album.
 - Reeksen: `kg_reeksen` telt per dagtaak hoeveel dagen op rij; stickers bij `MIJLPALEN` in `js/regels.js`. Een dag missen kost niets, de reeks begint opnieuw. Vrije en niet ingevulde dagen breken de reeks niet.
+- Moeilijkheid per kind: kolom `moeilijk` in `kg_kinderen`, `ruimteVan()` in `js/spelregels.js` (makkelijk 1,4 keer zoveel ruimte, moeilijk 0,75). Alleen de oefeningen veranderen, de punten niet. Bij 'Tegen elkaar' heeft elk kind zijn eigen stand.
+- Speeltijd: `speeltijd` (minuten per dag) en `speel_tot` in `kg_kinderen`, leeg = geen grens. `speelruimte()` in `js/regels.js` beslist, `kg_speeltijd` telt per dag (`kg_speel`), ouders geven extra tijd met `kg_speel_extra`. Is de tijd op, dan komt `js/slapen.js`; een oefening die al loopt mag af. Tekenen, album en briefjes tellen niet mee.
+- `js/ouders.js`: papa en mama doen mee. Poppetje en roepnaam in `kg_ouders`, taken in `kg_oudertaken`, afvinken door een kind met `kg_ouder_vink` (`kg_oudergedaan`). Alle dagtaken klaar = op de tribune bij turnshow, toernooi en samen turnshow. Geen punten.
+- `js/post.js`: tekening of plaatjes van een kind naar de ouders (`kg_post`, hoogstens 10 per dag per kind). Openen kan alleen aan de ouderkant.
+- `js/kopie.js`: reservekopie van alle `kg_*`-tabellen in één json-bestand, zonder pincode en meldadressen. Nieuwe tabel? Zet hem in `TABELLEN`. Terugzetten heeft geen knop en gaat met de hand, in de volgorde van `TABELLEN`.
 - `js/album.js`: fotoalbum. Foto's staan in `kg_fotos` (hoogstens 80 per kind); bekers, vaste levels en feesten worden getekend uit de gewone gegevens.
 - `js/versie.js`: zet een nieuwe versie vanzelf aan als er niets open staat.
 - Terugknop van de telefoon in het spel: `waak()` en `stapTerug()` in `spel.js`.
 - `sw.js`: offline openen. Bestand gewijzigd? Verhoog `CACHE`; nieuw bestand? Zet het ook in `BESTANDEN`.
 
 ## Database
-Zelfde Supabase-project als de Gezinsplanner, tabellen `kg_kinderen`, `kg_taken`, `kg_dagen`, `kg_regels`, `kg_spel` (beurten en inrichting), `kg_keuzes`, `kg_oefeningen`, `kg_pauzes`, `kg_fotos`, `kg_briefjes`, `kg_groei`.
+Zelfde Supabase-project als de Gezinsplanner, tabellen `kg_kinderen`, `kg_taken`, `kg_dagen`, `kg_regels`, `kg_spel` (beurten en inrichting), `kg_keuzes`, `kg_oefeningen`, `kg_pauzes`, `kg_fotos`, `kg_briefjes`, `kg_groei`, `kg_speeltijd`, `kg_ouders`, `kg_oudertaken`, `kg_oudergedaan`, `kg_post`.
 Beurten worden in de database geteld bij elke gedane taak (hoogstens 10). Spelen loopt via `kg_beurt`, `kg_oefening` en `kg_kies`.
 Alleen accounts in `gezin.leden` hebben toegang. Invullen loopt via `kg_begin`, `kg_zet`, `kg_rondje`, `kg_luister` en `kg_herstel`; die bewaken de spelregels.
 Punten staan per regel vast: een taak later aanpassen verandert oude punten niet. Het level wordt in de app nagerekend uit `kg_totalen`.

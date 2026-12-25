@@ -22,13 +22,15 @@ const PLAATJES = {
   vuilnis: ['Afval', blok(9, 10, 30, 6, 3, '#4d6376') + blok(19, 5, 10, 6, 3, '#4d6376') + vlak('M12 18h24l-2 24a3 3 0 0 1-3 2H17a3 3 0 0 1-3-2Z', '#7e95a8') + lijn('M20 23l1 15M28 23l-1 15', '#ffffff', 2.500)],
   eten: ['Eten', vlak('M24 14c-6-5-17-2-17 11 0 10 7 19 12 19 2 0 3-1 5-1s3 1 5 1c5 0 12-9 12-19 0-13-11-16-17-11Z', '#e2384d') + lijn('M24 14c0-5 1-8 4-10', '#a8683a', 3) + vlak('M27 9c2-5 7-6 11-5-1 5-6 8-11 5Z', '#55c96b')],
   slapen: ['Op tijd naar bed', vlak('M30 5a20 20 0 1 0 14 29A17 17 0 0 1 30 5Z', '#7a6be0') + lijn('M31 14h7l-7 8h7M39 5h5l-5 6h5', '#ffb01f', 2.800)],
+  telefoon: ['Telefoon', blok(13, 4, 22, 40, 5, '#34204a') + blok(16, 9, 16, 27, 2, '#7fd4fb') + rond(24, 40, 1.8, '#ffffff') + lijn('M7 7L41 41', '#e2333f', 4.500)],
+  dobbel: ['Spelletje', blok(6, 8, 32, 32, 7, '#e23a78') + rond(14, 16, 3, '#fff') + rond(30, 16, 3, '#fff') + rond(22, 24, 3, '#fff') + rond(14, 32, 3, '#fff') + rond(30, 32, 3, '#fff') + rond(40, 39, 6, '#ffc533')],
   ster: ['Iets anders', vlak('M24 4l6 13 14 2-10 10 2 15-12-7-12 7 2-15L4 19l14-2Z', '#ffb91f')]
 };
 const HERKEN = [
   [/tand.*avond|avond.*tand/, 'tandavond'], [/tand|poets/, 'tandochtend'], [/wc|toilet|plas/, 'wc'], [/handen/, 'handen'], [/douche|bad\b|wassen|haren/, 'douche'],
   [/vouw/, 'vouwen'], [/wasmand|wasgoed|kleren op/, 'was'], [/bed op/, 'bed'], [/slapen|naar bed/, 'slapen'], [/kleren|kleding|aankleden|pyjama/, 'kleren'], [/afruim|vaatwas|afwas/, 'afruimen'], [/dekken/, 'dekken'],
   [/schoen|jas/, 'schoenen'], [/tas/, 'tas'], [/huiswerk|lezen|lees|oefenen/, 'huiswerk'], [/hond|kat\b|poes|konijn|vis|dier|cavia/, 'dier'], [/plant|bloem|tuin/, 'plant'], [/vuilnis|afval|prullenbak|papier/, 'vuilnis'],
-  [/kamer|speelgoed|opruim/, 'kamer'], [/\beten|fruit|drinken|broodtrommel/, 'eten'], [/\bbed\b/, 'bed']
+  [/kamer|speelgoed|opruim/, 'kamer'], [/\beten|fruit|drinken|broodtrommel/, 'eten'], [/\bbed\b/, 'bed'], [/telefoon|scherm/, 'telefoon'], [/spelletje/, 'dobbel']
 ];
 export const raad = (naam) => (HERKEN.find(([r]) => r.test(String(naam).toLowerCase())) || [0, 'ster'])[1];
 export const KEUZES = Object.entries(PLAATJES).map(([id, [naam]]) => ({ id, naam }));

@@ -2,7 +2,7 @@
 // Er is één uitslag voor allebei, dus niemand verliest.
 import { figuur, voeten, pen, laag, klem, mix, K, rh, donker } from './figuur.js';
 import { HOUDING, mengH, zacht, heupHoogte } from './lijf.js';
-import { tikWaarde, vangMedaille, samenCijfers, showMedaille } from './spelregels.js';
+import { tikWaarde, vangMedaille, samenCijfers, showMedaille, ruimteVan } from './spelregels.js';
 import { SPELEN, sportief } from './samen.js';
 const { min, max, abs, sin, cos, acos, atan2, hypot, floor, round, sqrt, PI } = Math;
 
@@ -83,7 +83,7 @@ export function samenwerk({ voetbal, turner, turnpak, SPRONGEN, zaal, trampoline
   const duoG = {
     ...basis, id: 'duoG', kop: 'Samen overgooien', wat: 'Tik als de ring dicht is, dan vang je.', roepY: 330, beker: 'samen-gooien',
     klaarzetten() { Object.assign(this, { n: 0, ballen: 3, h: 0, los_: [9, 9], start0: null, u0: 0.12 }); },
-    tempo() { const k = min(1, this.n / 40), hoog = this.n > 7 && this.n % 8 === 0; return { vlucht: hoog ? 1.85 : mix(1.65, 1.02, k), houd: mix(0.95, 0.6, k), ruim: mix(1.4, 1, k), hoog }; },
+    tempo() { const k = min(1, this.n / 40), hoog = this.n > 7 && this.n % 8 === 0; return { vlucht: hoog ? 1.85 : mix(1.65, 1.02, k), houd: mix(0.95, 0.6, k), ruim: mix(1.4, 1, k) * ruimteVan(wie[1 - this.h]), hoog }; },
     plek(i) { return (i ? 1 : -1) * klem(this.vb * 0.31, 100, 185); },
     // van punt vanaf de heupen naar punt op het scherm
     punt(i, [x, y], heup) { return [this.plek(i) + (i ? -1 : 1) * x * Q, heup + y * Q]; },
@@ -178,20 +178,20 @@ export function samenwerk({ voetbal, turner, turnpak, SPRONGEN, zaal, trampoline
     klaarzetten() { this.nr = 0; this.cijfers = []; this.zet(); this.fase = 'klaar'; },
     zet() { Object.assign(this, { t: -VEER / 2, fase: 'spring', gemeld: 1, tikt: [{}, {}], rij: [], traag: [0, 0], samenW: null }); },
     start() { this.zet(); this.meld(1); },
-    ruim() { return [1.5, 1.35, 1.2][this.nr]; },
+    ruim(i) { return [1.5, 1.35, 1.2][this.nr] * ruimteVan(wie[i]); }, // per kind
     meld(k) { const q = REEKSEN[this.nr][k - 1]; if (q) tip(`${k} van 5: ${SPRONGEN.find((x) => x.id === q).naam.toLowerCase()}`); },
     // sprong k (1 tot en met 5) begint als het doek het diepst is, op tijd k × RONDE
     tik(i) {
-      const k = round(this.t / RONDE), e = this.t - k * RONDE, ruim = this.ruim(); if (this.fase !== 'spring' || k < 1 || k > 5 || this.tikt[i][k] !== undefined) return;
+      const k = round(this.t / RONDE), e = this.t - k * RONDE, ruim = this.ruim(i); if (this.fase !== 'spring' || k < 1 || k > 5 || this.tikt[i][k] !== undefined) return;
       const w = tikWaarde(e, ruim); if (!w) { if (e < 0) this.zegBij(i, 1, 'Wacht nog even'); return; }
       this.tikt[i][k] = e; this.zegBij(i, w);
     },
     stap(dt) {
       if (this.fase !== 'spring') return;
-      const k = this.rij.length + 1, ruim = this.ruim();
-      if (k <= 5 && this.t > k * RONDE + SPELING * ruim) { // beide tikken zijn binnen
+      const k = this.rij.length + 1, r = [0, 1].map((i) => this.ruim(i));
+      if (k <= 5 && this.t > k * RONDE + SPELING * max(...r)) { // beide tikken zijn binnen
         const [a, b] = this.tikt.map((x) => x[k]), ja = a !== undefined && b !== undefined, gelijk = ja ? tikWaarde(a - b, 1.1) : 0;
-        this.rij.push({ a: a === undefined ? 0 : tikWaarde(a, ruim), b: b === undefined ? 0 : tikWaarde(b, ruim), gelijk }); for (const i of [0, 1]) if (this.tikt[i][k] === undefined) this.zegBij(i, 0);
+        this.rij.push({ a: a === undefined ? 0 : tikWaarde(a, r[0]), b: b === undefined ? 0 : tikWaarde(b, r[1]), gelijk }); for (const i of [0, 1]) if (this.tikt[i][k] === undefined) this.zegBij(i, 0);
         this.samenW = { t: this.t, w: gelijk }; if (gelijk > 1) toon(1047, 0.2, 0.08); if (k < 5) this.gemeld = 0;
       }
       if (!this.gemeld && this.t > this.rij.length * RONDE + VLUCHT * 0.6) { this.gemeld = 1; this.meld(this.rij.length + 1); }

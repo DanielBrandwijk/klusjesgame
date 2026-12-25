@@ -1,7 +1,7 @@
 // Draaien: node --test app/test/
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { start, levelVan, stand, takenVan, goedTeMaken, luisteren, rondjeVan, nogInTeVullen, opPauze, samenVan } from '../js/regels.js';
+import { start, levelVan, stand, takenVan, goedTeMaken, luisteren, rondjeVan, nogInTeVullen, opPauze, samenVan, speelruimte, ouderStand } from '../js/regels.js';
 
 const d = (datum, punten) => ({ datum, punten });
 
@@ -188,4 +188,30 @@ test('opruimrace: de voet op de grond glijdt niet weg en de andere voet blijft e
   }
   assert.ok(glij < 0.12, 'glijdt ' + glij); assert.ok(terug > -0.01, 'nooit achteruit ' + terug); assert.ok(hoog - laag < 12, 'heupen gaan rustig op en neer: ' + (hoog - laag));
   assert.ok(Math.abs(wegBij(3.5) - 3 * PASLENGTE - wegBij(0.5)) < 1e-9);
+});
+
+test('speeltijd: minuten per dag, een eindtijd en extra tijd', () => {
+  const nu = Date.parse('2027-01-04T18:00:00Z'), u = (h, m = 0) => h * 60 + m;
+  assert.deepEqual(speelruimte({}, u(23), nu), { open: true, over: null, reden: '' }, 'zonder grens altijd open');
+  assert.deepEqual(speelruimte({ speeltijd: 15, gespeeld: 600 }, u(16), nu), { open: true, over: 300, reden: '' });
+  assert.deepEqual(speelruimte({ speeltijd: 15, gespeeld: 900 }, u(16), nu), { open: false, over: 0, reden: 'tijd' });
+  assert.equal(speelruimte({ speel_tot: '19:30:00' }, u(19, 29), nu).over, 60);
+  assert.equal(speelruimte({ speel_tot: '19:30:00' }, u(19, 30), nu).reden, 'laat');
+  assert.equal(speelruimte({ speel_tot: '19:30:00' }, u(5, 59), nu).open, false, 'midden in de nacht slaapt het poppetje nog');
+  assert.equal(speelruimte({ speel_tot: '19:30:00' }, u(6), nu).open, true);
+  assert.equal(speelruimte({ speeltijd: 15, speel_tot: '19:30:00', gespeeld: 0 }, u(19, 25), nu).over, 300, 'het eerste dat ophoudt telt');
+  assert.deepEqual(speelruimte({ speeltijd: 15, speel_tot: '19:30:00', gespeeld: 2000, extra_tot: '2027-01-04T18:10:00Z' }, u(20), nu), { open: true, over: 600, reden: '' }, 'extra tijd gaat voor');
+  assert.equal(speelruimte({ speeltijd: 15, gespeeld: 0, extra_tot: '2027-01-04T18:01:00Z' }, u(16), nu).over, 900, 'extra tijd maakt het nooit korter');
+  assert.equal(speelruimte({ speeltijd: 15, gespeeld: 900, extra_tot: '2027-01-04T17:59:00Z' }, u(16), nu).open, false, 'extra tijd is een keer op');
+});
+
+test('papa en mama: op de tribune als de dagtaken af zijn', () => {
+  const t = (id, soort, actief = true) => ({ id, soort, actief }), v = '2027-01-07', ma = '2027-01-04', l = [t('a', 'dag'), t('b', 'dag'), t('w', 'week'), t('x', 'dag', false)];
+  assert.equal(ouderStand(l, [{ taak_id: 'a', periode: v }], v).klaar, false);
+  const s = ouderStand(l, [{ taak_id: 'a', periode: v }, { taak_id: 'b', periode: v }, { taak_id: 'w', periode: '2026-12-28' }], v);
+  assert.equal(s.klaar, true, 'een gestopte taak en een weektaak houden niets tegen');
+  assert.deepEqual(s.taken.map((x) => x.gedaan), [true, true, false], 'vorige week telt niet');
+  assert.equal(ouderStand(l, [{ taak_id: 'a', periode: '2027-01-06' }, { taak_id: 'b', periode: v }], v).klaar, false, 'gisteren telt niet');
+  assert.equal(ouderStand([t('w', 'week')], [{ taak_id: 'w', periode: ma }], v).klaar, true);
+  assert.equal(ouderStand([], [], v).klaar, false, 'zonder taken geen plek op de tribune');
 });
