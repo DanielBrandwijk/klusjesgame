@@ -30,7 +30,7 @@ const poppetje = (k, extra = '') => `<canvas class="pop ${k.wereld}" data-pop="$
 function balk(s) {
   const p = Math.round((s.in / s.nodig) * 100);
   return `<div class="voortgang" role="progressbar" aria-valuemin="0" aria-valuemax="${s.nodig}" aria-valuenow="${s.in}" aria-label="Punten in level ${s.level}"><i style="width:${p}%"></i></div>
-    <p class="onderbalk"><span>${s.in} van ${s.nodig} punten</span><span>Level ${s.level + 1}</span></p>`;
+    <p class="onderbalk"><span>${s.in} van ${s.nodig} punten</span><span>${s.level > 80 ? 'Alle levels gehaald' : 'Level ' + (s.level + 1)}</span></p>`;
 }
 const speelKnop = (k) => {
   const extra = [k.kiezen ? `${k.kiezen} te kiezen` : '', k.beurten ? `${k.beurten} ${k.beurten === 1 ? 'beurt' : 'beurten'}` : ''].filter(Boolean).join(', ');
@@ -59,7 +59,7 @@ function thuis() {
     const rij = takenVan(D.v, k.taken, k.regels).filter((x) => x.taak.soort !== 'bonus');
     const klaar = rij.filter((x) => ['ja', 'eerder', 'hersteld'].includes(x.status)).length;
     return `<section class="kaart kind">
-      <a class="kop ${k.wereld}" href="#/kind/${k.id}">${poppetje(k)}<span><b>${esc(k.naam)}</b><em>Level ${k.stand.level}</em></span></a>
+      <a class="kop ${k.wereld}" href="#/kind/${k.id}">${poppetje(k)}<span><b>${esc(k.naam)}</b><em>Level ${Math.min(80, k.stand.level)}</em></span></a>
       <div class="binnen">${balk(k.stand)}
         ${k.pauze ? '<p class="pauze">Op pauze. Er gaan geen punten af.</p>' : `<p>Vandaag ${klaar} van ${rij.length} taken gedaan, ${pt(puntenOp(k, D.v))} punten.</p>`}
         ${gisterenOpen(k) ? `<a class="knop let" href="#/rondje/${k.id}/${D.g}">Gisteren nog invullen</a>` : ''}
@@ -95,7 +95,7 @@ function kindScherm(k) {
   const logboek = [...new Set(k.regels.map((r) => r.datum))].sort().reverse().slice(0, 7);
   const s = k.stand;
   scherm.innerHTML = `<header class="boven">${knopTerug('#/')}</header>
-    <section class="held ${k.wereld}">${poppetje(k)}<div><h1>${esc(k.naam)}</h1><p class="level">Level ${s.level}</p>${balk(s)}${s.vast >= 5 ? `<p class="klein">Level ${s.vast} is gehaald en raak je niet meer kwijt.</p>` : ''}</div></section>
+    <section class="held ${k.wereld}">${poppetje(k)}<div><h1>${esc(k.naam)}</h1><p class="level">Level ${Math.min(80, s.level)}</p>${balk(s)}${s.vast >= 5 ? `<p class="klein">Level ${s.vast} is gehaald en raak je niet meer kwijt.</p>` : ''}</div></section>
     ${k.pauze ? '<p class="pauze">Op pauze. Er gaan geen punten af.</p>' : ''}
     ${D.g >= k.begonnen ? `<div class="kies" role="group" aria-label="Dag"><button data-doe="dag" data-kind="${k.id}" data-dag="${D.g}" aria-pressed="${dag === D.g}">Gisteren</button><button data-doe="dag" data-kind="${k.id}" data-dag="${D.v}" aria-pressed="${dag === D.v}">Vandaag</button></div>` : ''}
     ${goed.length && dag === D.v ? `<section class="kaart goedmaken"><h2>Nog goed te maken</h2><p>Doe het vandaag alsnog, dan vervallen de minpunten.</p><ul class="taken">${goed.map((r) => `<li><button class="taak" data-doe="herstel" data-id="${r.id}"><i class="vink" aria-hidden="true"></i><span><b>${esc(naamVan(r))}</b><small>${r.datum === D.g ? 'Van gisteren' : 'Van vandaag'}</small></span><em>${pt(r.punten)} vervalt</em></button></li>`).join('')}</ul></section>` : ''}
@@ -145,7 +145,7 @@ async function rondjeKlaar() {
 function uitslagScherm(k) {
   const { oud } = rondje.uitslag, s = k.stand, som = puntenOp(k, rondje.dag);
   const mis = k.regels.filter((x) => x.datum === rondje.dag && x.uitkomst === 'nee' && x.soort === 'taak').length;
-  const kop = s.level > oud.level ? `Level ${s.level} gehaald!` : s.level < oud.level ? `Terug naar level ${s.level}` : som > 0 ? 'Goed gedaan!' : 'Morgen weer een kans';
+  const kop = s.level > 80 && oud.level <= 80 ? 'Alle 80 levels gehaald!' : s.level > oud.level ? `Level ${s.level} gehaald!` : s.level < oud.level ? `Terug naar level ${s.level}` : som > 0 ? 'Goed gedaan!' : 'Morgen weer een kans';
   scherm.innerHTML = `<section class="vraag uitslag ${k.wereld}">${poppetje(k, som > 0 ? 'data-blij' : '')}<h1 tabindex="-1">${kop}</h1><p class="som">${pt(som)}</p><p>punten ${rondje.dag === D.v ? 'vandaag' : 'gisteren'}</p>${balk(s)}${k.kiezen ? `<p><b>${esc(k.naam)} mag iets nieuws kiezen!</b></p>` : ''}
     ${mis ? `<p class="klein">${mis === 1 ? 'Eén taak is' : mis + ' taken zijn'} niet gedaan. ${rondje.dag === D.v ? 'Morgen' : 'Vandaag'} kan ${esc(k.naam)} dat nog goedmaken.</p>` : ''}
     ${speelKnop(k)}<a class="knop ja" href="#/">Klaar</a></section>`;

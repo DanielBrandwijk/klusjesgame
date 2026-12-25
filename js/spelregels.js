@@ -1,5 +1,7 @@
 // Spelregels van de werelden: wat er te kiezen is, wat open gaat en hoeveel stof er ligt. Zonder scherm, dus goed te testen.
 
+import { CATALOGUS3 } from './catalogus3.js';
+
 // Punten die nodig zijn voor keuze nummer nr: per 50 in hoofdstuk 1 (30 keuzes), daarna per 100. Staat ook in kg_kies.
 export const puntenVoor = (nr) => Math.min(nr, 30) * 50 + Math.max(0, nr - 30) * 100;
 export const keuzesBij = (punten) => (punten < 1500 ? Math.floor(punten / 50) : 30 + Math.floor((punten - 1500) / 100));
@@ -134,7 +136,8 @@ export const CATALOGUS = {
     { id: 'shirt-zwart', slot: 'shirt', naam: 'Zwart shirt', vanaf: 18 }
   ]
 };
-export const SLOTNAAM = { behang: 'Behang', vloer: 'Vloer', jurk: 'Jurk', kroon: 'Kroon', pak: 'Turnpakje', zaal: 'Turnzaal', ding: 'Spullen', schoen: 'Schoenen', haar: 'Haar', shirt: 'Shirt', nummer: 'Rugnummer', bal: 'Bal', band: 'Haarband', arm: 'Aanvoerder', broek: 'Broek', juich: 'Juichen', trui: 'Trui van de keeper', zadel: 'Zadel van de pony', manen: 'Manen van de pony', training: 'Training' };
+for (const w of ['paleis', 'voetbal']) CATALOGUS[w].push(...CATALOGUS3[w]);
+export const SLOTNAAM = { behang: 'Behang', vloer: 'Vloer', jurk: 'Jurk', kroon: 'Kroon', pak: 'Turnpakje', zaal: 'Turnzaal', ding: 'Spullen', schoen: 'Schoenen', haar: 'Haar', shirt: 'Shirt', nummer: 'Rugnummer', bal: 'Bal', band: 'Haarband', arm: 'Aanvoerder', broek: 'Broek', juich: 'Juichen', trui: 'Trui van de keeper', cape: 'Mantel en vleugels', stok: 'In je hand', sok: 'Sokken', hand: 'Handschoenen', veld: 'Gras', zadel: 'Zadel van de pony', manen: 'Manen van de pony', training: 'Training' };
 
 // Drie dingen om uit te kiezen. Wat niet gekozen is, komt later terug. Op beide telefoons hetzelfde.
 export function opties(wereld, gekozen, level) {

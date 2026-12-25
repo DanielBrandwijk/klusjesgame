@@ -55,7 +55,7 @@ h1{font-size:clamp(34px,8vw,50px);line-height:1.05;font-weight:800;margin:0 0 18
 .ding{display:flex;flex-direction:column;padding:0;overflow:hidden;background:#f4ecf8;border:4px solid transparent;border-radius:20px;text-align:center}
 .ding.aan{border-color:#1f7f42;background:#e1f6e2}
 .ding canvas{display:block;width:100%;height:120px}
-.ding b{padding:6px 6px 8px;font-size:16px;line-height:1.15;font-weight:700;overflow-wrap:anywhere}
+.ding b{padding:6px 6px 8px;font-size:16px;line-height:1.15;font-weight:700;overflow-wrap:break-word;hyphens:auto}
 #vel>button{width:100%;margin-top:14px;border-radius:24px;background:#f1e6f5;font-weight:700}
 #vel>.hoofd{background:var(--geel)}
 #mis{max-width:420px;margin:60px auto;padding:24px;text-align:center;background:#fff;border-radius:26px}
@@ -67,3 +67,18 @@ h1{font-size:clamp(34px,8vw,50px);line-height:1.05;font-weight:800;margin:0 0 18
 #onder button.half{font-size:26px;font-weight:800;min-height:72px;min-width:min(150px,42%);border-radius:36px;background:var(--geel);box-shadow:0 6px 0 #c98a00}
 #vel button:disabled{opacity:.5}
 #onder button.kwart{font-size:19px;font-weight:800;min-height:64px;min-width:78px;padding:0 10px;border-radius:32px;background:var(--geel);box-shadow:0 5px 0 #c98a00}
+#keuze .sprong[data-h]{position:relative;margin-top:44px}
+#keuze .sprong[data-h]::before{content:attr(data-h);position:absolute;top:-32px;left:6px;font-weight:800;font-size:19px}
+.soorten{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.soorten button{min-height:48px;padding:0 14px;border-radius:24px;background:#f1e6f5;font-weight:700}
+.soorten .aan{background:var(--geel)}
+#vel canvas.groot{display:block;width:100%;height:210px;border-radius:20px}
+#vel canvas.verf{display:block;width:100%;aspect-ratio:16/15;border:4px solid #d9c7e6;border-radius:14px;background:#fff;touch-action:none}
+.verfrij{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.verfpot{width:48px;border-radius:50%;box-shadow:inset 0 0 0 2px #34204a40}
+.verfpot[aria-pressed=true]{box-shadow:0 0 0 4px #fff,0 0 0 8px #34204a}
+.verfkwast{padding:0 18px;border-radius:24px;background:#f1e6f5;font-weight:700}
+.verfkwast[aria-pressed=true]{background:var(--geel)}
+.antwoorden{display:grid;gap:10px}
+.antwoorden button{min-height:58px;padding:8px 16px;border-radius:24px;background:#f1e6f5;font-weight:700;font-size:19px}
+#vel .kop{padding:20px 12px;font-size:30px;line-height:1.1;font-weight:800;text-align:center;background:#fff8e8;border-radius:16px}

@@ -5,13 +5,13 @@ import { CATALOGUS, SLOTNAAM, puntenVoor, strafserie, tussenstand, opties, teKie
 import { stand } from '../js/regels.js';
 
 for (const w of ['paleis', 'voetbal']) {
-  test(`${w}: 60 verschillende keuzes, altijd genoeg te kiezen op weg naar level 20`, () => {
-    assert.equal(CATALOGUS[w].length, 60);
-    assert.equal(new Set(CATALOGUS[w].map((x) => x.id)).size, 60);
+  test(`${w}: 240 verschillende keuzes, altijd genoeg te kiezen op weg naar level 80`, () => {
+    assert.equal(CATALOGUS[w].length, 240);
+    assert.equal(new Set(CATALOGUS[w].map((x) => x.id)).size, 240);
     assert.ok(CATALOGUS[w].every((x) => SLOTNAAM[x.slot] && x.id.length <= 40));
     for (const kies of [0, 1, 2]) {
       const gekozen = [];
-      for (let nr = 1; nr <= 60; nr++) {
+      for (let nr = 1; nr <= 240; nr++) {
         const p = puntenVoor(nr), st = stand([{ datum: '2027-01-04', punten: p }], '2027-01-04');
         assert.equal(teKiezen(w, gekozen, st), 1, 'bij ' + p);
         assert.equal(teKiezen(w, gekozen, { ...st, top: p - 1 }), 0, 'net niet bij ' + p);
@@ -19,7 +19,7 @@ for (const w of ['paleis', 'voetbal']) {
         if (nr < 58 && (p < 1400 || p > 1500)) assert.equal(o.length, 3, 'bij ' + p);
         gekozen.push(o[(kies + p) % o.length].id);
       }
-      assert.equal(new Set(gekozen).size, 60);
+      assert.equal(new Set(gekozen).size, 240);
     }
   });
 }

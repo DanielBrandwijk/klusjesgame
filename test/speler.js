@@ -58,7 +58,7 @@ window.kamers = (l, h = 380, per = 2) => {
   const e = document.createElement('canvas'), w = innerWidth / per; e.width = innerWidth; e.height = h * Math.ceil(l.length / per); e.style.cssText = 'position:fixed;inset:0;z-index:99;background:#fff';
   l.forEach(([kamer, doet, dt = 1, nacht, x], i) => {
     S.naar(kamer); S.licht = !nacht; const d = doet && S.dingen.find((q) => q.id === doet), p = S.p, k = document.createElement('canvas'), sch = Math.min(w / S.B, h / 640); k.width = S.B * sch; k.height = 640 * sch;
-    if (d) { p.x = d.x + (d.sta || [0, 26])[0]; p.y = d.y + (d.sta || [0, 26])[1]; S.gebruik(d); for (let t = 0; t < dt; t += 1 / 60) S.upd(1 / 60, k.width, k.height); } else if (x) p.x = x;
+    if (d) { p.x = d.x + (d.sta || [0, 26])[0]; p.y = d.y + (d.sta || [0, 26])[1]; S.gebruik(d); for (let t = 0; t < dt; t += 1 / 60) S.upd(1 / 60, k.width, k.height); } else { if (x) p.x = x; S.upd(1 / 60, k.width, k.height); }
     S.hart = []; S.volg = false; S.draw(k.getContext('2d'), k.width, k.height); e.getContext('2d').drawImage(k, (i % per) * w, Math.floor(i / per) * h);
   });
   document.body.append(e);
@@ -79,7 +79,7 @@ window.turnblad = (rijen, kol = 12, soort = 'turn') => {
     S.over = 1; S.eigen = []; S.zet(nr); let t = 0;
     for (let i = 0; i < kol; i++) {
       const doel = van + (tot - van) * i / (kol - 1);
-      while (t < doel) { const R = S.R && S.truc.toestel === 'Reeks' && S.R(), d = R && R.tikken[S.deel]; if (d && S.fase === "warm" && S.t >= d[0] - 0.01 + (S.deel === mis ? 9 : 0)) S.down(); if (S.R && !S.truc.toestel) springtik(S); S.upd(1 / 60, 330, 700); t += 1 / 60; }
+      while (t < doel) { const R = S.R && ['Reeks', 'Vloer'].includes(S.truc.toestel) && S.R(), d = R && R.tikken[S.deel]; if (d && S.fase === "warm" && S.t >= d[0] - 0.01 + (S.deel === mis ? 9 : 0)) S.down(); if (S.R && !S.truc.toestel) springtik(S); S.upd(1 / 60, 330, 700); t += 1 / 60; }
       const k = document.createElement('canvas'); k.width = 330 * sch; k.height = 700 * sch; const q = k.getContext('2d'); q.scale(sch, sch); S.oordT = 0; const dl = S.deel; if (S.R && S.truc.toestel === 'Reeks') S.deel = 99; S.draw(q, 330, 700); S.deel = dl;
       c.drawImage(k, 0, (window.boven || 360) * sch, 330 * sch, hh, i * w, r * hh, w - 2, hh - 2);
     }
@@ -87,3 +87,25 @@ window.turnblad = (rijen, kol = 12, soort = 'turn') => {
   document.body.append(e);
 };
 window.springtik = (T) => { if (T.fase === 'warm' && !T.rij && !T.vlucht && T.t >= 0.11) T.down(); if (T.fase === 'groot') { const p = T.t / 2.5; if (T.p1 === null && p >= 0.25) T.down(); else if (T.p1 >= 0 && T.p2 === null && p >= T.doel()) T.down(); } };
+// Alle plaatjes van 'Mijn spullen' op één blad, per soort.
+window.plaatjesblad = async (van = 0, tot = 99, maat = 84) => {
+  const w = (ms) => new Promise((r) => setTimeout(r, ms)), uit = document.createElement('div'); uit.style.cssText = 'position:fixed;inset:0;z-index:99;background:#fff;display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px;font:10px sans-serif;overflow:auto';
+  const oud = document.querySelector('#blad'); if (oud) oud.remove(); uit.id = 'blad'; document.getElementById('spullen').click();
+  const n = document.querySelectorAll('.soorten button').length;
+  for (let i = van; i < Math.min(n, tot); i++) {
+    document.querySelectorAll('.soorten button')[i].click(); await w(60);
+    for (const d of document.querySelectorAll('#vel .ding')) { const e = d.querySelector('canvas'); if (!e) continue; d.scrollIntoView(); for (let k = 0; k < 20 && e.width === 300; k++) await w(20); const q = document.createElement('div'); q.style.cssText = `width:${maat}px;line-height:1;text-align:center`; const p = document.createElement('img'); p.src = e.toDataURL(); p.style.cssText = `width:${maat}px;height:${maat}px`; q.append(p, d.textContent); uit.append(q); }
+  }
+  document.getElementById('vel').close(); document.body.append(uit); return uit.children.length;
+};
+// Speelt een turnshow door met overal dezelfde beoordeling (1-3) en maakt plaatjes van de standen en het podium.
+window.showtest = (nr, cijfer, eigen = []) => {
+  window.requestAnimationFrame = () => 0; if (!document.getElementById('menu').hidden) document.querySelector('[data-ga=turn]').click();
+  const T = __proef.S.turn, log = [], shots = []; T.eigen = eigen; T.over = 1; T.zet(nr); const w = T.show, knop = () => document.querySelector('#onder button').click();
+  const teken = () => { const k = document.createElement('canvas'); k.width = 248; k.height = 525; const q = k.getContext('2d'); q.scale(0.75, 0.75); T.draw(q, 330, 700); shots.push(k); };
+  for (let g = 0; T.fase !== 'prijs' && g < 30; g++) { log.push(T.truc.id); T.sc3 = [cijfer, cijfer, cijfer]; T.jury(); T.klok += 3; if (w.nr + 1 === w.rij.length) teken(); knop(); }
+  for (let i = 0; i < 60; i++) T.upd(1 / 60, 330, 700);
+  if (!w.uit) { teken(); knop(); }
+  return [[...log, document.getElementById('ut').textContent, document.getElementById('up').textContent].join(' | '), shots];
+};
+window.showblad = (l, laatste) => { let e = document.getElementById('shots'); if (e) e.remove(); e = document.createElement('div'); e.id = 'shots'; e.style.cssText = 'position:fixed;inset:0;z-index:99;background:#fff;display:flex;flex-wrap:wrap;align-content:flex-start;gap:3px'; document.body.append(e); return l.map((q) => { const [t, s] = showtest(...q); e.append(...(laatste ? s.slice(-1) : s)); return t; }); };

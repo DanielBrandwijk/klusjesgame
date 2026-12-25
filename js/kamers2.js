@@ -1,5 +1,5 @@
 // Kamers en spullen van hoofdstuk 2: tuin, stal, toren en verkleedkamer in het paleis; kleedkamer, kantine en prijzenkamer van de club.
-import { mix, K, licht, donker, rh, boog } from './figuur.js';
+import { STIJL, mix, K, licht, donker, rh, boog } from './figuur.js';
 const { sin, cos, abs, PI } = Math;
 const tekst=(k,t,x,y,maat,kleur=K.ink)=>{k.fillStyle=kleur;k.font=`800 ${maat}px "Baloo 2",sans-serif`;k.textAlign='center';k.fillText(t,x,y)};
 const planken=(P,B,a,b)=>{P.v(rh(0,0,B,374),a,{plat:1});for(let x=0;x<B;x+=62)P.b([[x,0],[x,374]],3,b,{plat:1})};
@@ -59,7 +59,7 @@ const MANEN={'':['#8a4f2b'],'manen-roze':['#ff7eae'],'manen-regenboog':['#e23a78
 const ZADEL={'':'#8a5530','zadel-roze':'#ff5d9b','zadel-blauw':'#2f8fe0','zadel-goud':'#f0ab1c'};
 export const PAS_PONY=34/.6; // afstand per hele pas
 export function pony(P,{stap=0,loop=0,zadel='',manen='',vacht='#f3dcc0',klein=0,t=0}={}){
-  const m=MANEN[manen]||MANEN[''],z=ZADEL[zadel]||ZADEL[''],hoef='#5f3319',S=34,rug=-92;
+  const m=STIJL[manen]?[STIJL[manen].k]:MANEN[manen]||MANEN[''],z=STIJL[zadel]?STIJL[zadel].k:ZADEL[zadel]||ZADEL[''],hoef='#5f3319',S=34,rug=-92;
   const poot=(x,f,ver)=>{const u=((stap/PAS_PONY+f)%1+1)%1,st=u<.6,v=st?u/.6:(u-.6)/.4,dx=loop*(st?mix(S/2,-S/2,v):mix(-S/2,S/2,v)),op=loop*(st?0:sin(PI*v)*11),k=ver?donker(vacht,.18):vacht,voet=[x+dx,-6-op],knie=[x+dx*.5+(st?0:loop*6*sin(PI*v)),-33-op*.7];
     P.b([[x,-62],knie],15,k,{plat:ver});P.b([knie,voet],11,k,{plat:ver});P.c.save();P.c.translate(...voet);P.v(rh(-7,-3,15,9,3),hoef,{plat:1});P.c.restore()};
   poot(-30,.5,1);poot(28,.75,1);
